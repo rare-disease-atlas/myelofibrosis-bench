@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use MyelofibrosisBench in your research, evaluations, or agent benchmarks, please cite it as below."
+title: "MyelofibrosisBench v1.1: A Primary-Literature-Grounded Benchmark for Myelofibrosis Translational Medicine, Structural Pharmacology, and Orphan Venture Reasoning"
+version: "1.1.0"
+date-released: "2026-11-20"
+license: "CC-BY-4.0"
+repository-code: "https://github.com/rare-disease-atlas/myelofibrosis-bench"
+url: "https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench"
+authors:
+  - name: "Rare Disease Venture Atlas Contributors"
+keywords:
+  - myelofibrosis
+  - autoimmune-myelofibrosis
+  - jak2-v617f
+  - hematology
+  - rare-disease
+  - orphan-drug
+  - llm-evaluation
+  - biomedical-benchmark

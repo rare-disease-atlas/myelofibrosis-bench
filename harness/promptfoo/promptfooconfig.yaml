@@ -1,0 +1,29 @@
+description: "MyelofibrosisBench v1.1 — 50-item translational & orphan-venture multiple-choice evaluation"
+
+prompts:
+  - |
+    You are a biomedical, structural-pharmacology, clinical-trial, and orphan-venture expert.
+    Read the scenario and respond with ONLY the single letter (A, B, C, or D) on the first line,
+    followed by a concise mechanistic rationale citing relevant genes, pathways, or accessions.
+
+    Question: {{question}}
+
+    A. {{choices.A}}
+    B. {{choices.B}}
+    C. {{choices.C}}
+    D. {{choices.D}}
+
+providers:
+  - id: openai:gpt-4o-mini
+    config:
+      temperature: 0
+
+defaultTest:
+  assert:
+    - type: javascript
+      value: |
+        const firstLine = output.trim().split(/\r?\n/)[0].trim().toUpperCase();
+        const match = firstLine.match(/^([ABCD])(?:[.):\s-]|$)/);
+        return match ? match[1] === context.vars.correct_choice : false;
+
+tests: file://../../data/test.jsonl
