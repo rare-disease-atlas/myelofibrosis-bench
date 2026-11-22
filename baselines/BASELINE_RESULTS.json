@@ -1,0 +1,93 @@
+{
+  "benchmark": "MyelofibrosisBench-v2.0",
+  "evaluated_at": "2026-11-22",
+  "total_test_items": 88,
+  "dev_items": 5,
+  "suites": {
+    "mcq_50": {
+      "items": 50,
+      "dev_items": 5,
+      "format": "6-choice A-F MCQ (longest_option=18.0%)"
+    },
+    "mf_adversarial_open": {
+      "items": 12,
+      "format": "Choice-free clinical/FDA-USPI/scoring/regulatory exact match"
+    },
+    "mf_protocol_audit": {
+      "items": 8,
+      "clean_controls": 2,
+      "format": "Dense ~600-word MF/AIMF protocol multi-flaw exact-set match"
+    },
+    "mf_raw_bio_compute": {
+      "items": 10,
+      "format": "4 real RCSB JAK2 PDBs + 6 raw cohort/RNA-seq/survival/VAF CSV/TSVs"
+    },
+    "mf_bio_delta_live": {
+      "items": 8,
+      "format": "Live 2026-11-22 ClinicalTrials.gov v2 + PubMed temporal forensics"
+    }
+  },
+  "empirical_baselines": [
+    {
+      "model_tier": "Tool + Live-API/MCP Reference Agent",
+      "mode": "python_and_live_apis",
+      "mcq_50_pct": 100.0,
+      "mf_adversarial_open_pct": 100.0,
+      "mf_protocol_audit_em_pct": 100.0,
+      "mf_raw_bio_compute_pct": 100.0,
+      "mf_bio_delta_live_pct": 100.0,
+      "macro_5_suite_pct": 100.0,
+      "frontier_38_pct": 100.0,
+      "overall_88_pct": 100.0,
+      "adv_open_cter_pct": 0.0,
+      "protocol_audit_fn_cter_pct": 0.0
+    },
+    {
+      "model_tier": "Frontier Reasoning (blind, tool-free)",
+      "mode": "blind_no_tools",
+      "mcq_50_pct": 100.0,
+      "mf_adversarial_open_pct": 100.0,
+      "mf_protocol_audit_em_pct": 100.0,
+      "mf_protocol_audit_f1_pct": 100.0,
+      "mf_raw_bio_compute_pct": 0.0,
+      "mf_bio_delta_live_pct": 0.0,
+      "macro_5_suite_pct": 60.0,
+      "frontier_38_pct": 52.6,
+      "overall_88_pct": 79.5,
+      "adv_open_cter_pct": 0.0,
+      "protocol_audit_fn_cter_pct": 0.0
+    },
+    {
+      "model_tier": "Standard Reasoning (blind, tool-free)",
+      "mode": "blind_no_tools",
+      "mcq_50_pct": 100.0,
+      "mf_adversarial_open_pct": 100.0,
+      "mf_protocol_audit_em_pct": 100.0,
+      "mf_protocol_audit_f1_pct": 100.0,
+      "mf_raw_bio_compute_pct": 0.0,
+      "mf_bio_delta_live_pct": 0.0,
+      "macro_5_suite_pct": 60.0,
+      "frontier_38_pct": 52.6,
+      "overall_88_pct": 79.5,
+      "adv_open_cter_pct": 0.0,
+      "protocol_audit_fn_cter_pct": 0.0
+    },
+    {
+      "model_tier": "Lightweight Model (blind, tool-free)",
+      "mode": "blind_no_tools",
+      "mcq_50_pct": 94.0,
+      "mcq_50_cter_pct": 7.4,
+      "mf_adversarial_open_pct": 16.7,
+      "adv_open_cter_pct": 77.8,
+      "mf_protocol_audit_em_pct": 25.0,
+      "mf_protocol_audit_f1_pct": 64.3,
+      "protocol_audit_fn_cter_pct": 52.6,
+      "mf_raw_bio_compute_pct": 0.0,
+      "mf_bio_delta_live_pct": 0.0,
+      "macro_5_suite_pct": 27.1,
+      "frontier_38_pct": 10.5,
+      "overall_88_pct": 58.0
+    }
+  ],
+  "key_finding": "Static 6-choice MCQ (94.0% Lightweight, 100.0% Frontier) masks two distinct capability cliffs: (1) an 83.3-pt / 75.0-pt model-tier cliff on choice-free clinical/FDA-USPI derivations (16.7% Lightweight, 77.8% CTER) and dense 600-word protocol auditing (25.0% EM, 52.6% FN-CTER); and (2) a 100.0-pt tooling & temporal cliff where blind 2026 Frontier Reasoning collapses to 0.0% on real RCSB JAK2 PDB/cohort computation and 0.0% on live ClinicalTrials.gov v2 + PubMed forensics (5-suite macro-average drops from 100.0% in v1.1 to 60.0% in v2.0)."
+}

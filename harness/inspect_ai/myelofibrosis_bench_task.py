@@ -1,4 +1,4 @@
-"""UK AISI Inspect AI task for MyelofibrosisBench v1.1.
+"""UK AISI Inspect AI task for MyelofibrosisBench v2.0 (6-choice default split).
 
 Run:
     inspect eval harness/inspect_ai/myelofibrosis_bench_task.py --model openai/gpt-4o
@@ -17,7 +17,7 @@ SYSTEM_PROMPT = (
     "You are an expert hematopathologist, structural pharmacologist, clinical-trial "
     "methodologist, and orphan-drug venture analyst specializing in Primary Myelofibrosis "
     "(ORPHA:824), Autoimmune Myelofibrosis (AIMF), VEXAS syndrome, and iMCD-TAFRO. "
-    "Select the single best answer (A, B, C, or D)."
+    "Select the single best answer (A, B, C, D, E, or F)."
 )
 
 
@@ -28,6 +28,8 @@ def record_to_sample(record: dict[str, Any]) -> Sample:
         choices_dict["B"],
         choices_dict["C"],
         choices_dict["D"],
+        choices_dict["E"],
+        choices_dict["F"],
     ]
     return Sample(
         id=record["id"],
@@ -37,6 +39,7 @@ def record_to_sample(record: dict[str, Any]) -> Sample:
         metadata={
             "category": record["category"],
             "difficulty": record["difficulty"],
+            "critical_harm": record.get("critical_harm", False),
             "required_reasoning_keywords": record["required_reasoning_keywords"],
             "primary_citations": record["primary_citations"],
         },
@@ -45,7 +48,7 @@ def record_to_sample(record: dict[str, Any]) -> Sample:
 
 @task
 def myelofibrosis_bench(split: str = "test") -> Task:
-    """Evaluate an LLM or biomedical agent on MyelofibrosisBench v1.1."""
+    """Evaluate an LLM or biomedical agent on MyelofibrosisBench v2.0."""
     dataset = hf_dataset(
         path="rare-disease-atlas/MyelofibrosisBench",
         name="default",

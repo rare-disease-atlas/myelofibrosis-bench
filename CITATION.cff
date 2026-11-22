@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use MyelofibrosisBench in your research, evaluations, or agent benchmarks, please cite it as below."
-title: "MyelofibrosisBench v1.1: A Primary-Literature-Grounded Benchmark for Myelofibrosis Translational Medicine, Structural Pharmacology, and Orphan Venture Reasoning"
-version: "1.1.0"
-date-released: "2026-11-20"
+title: "MyelofibrosisBench v2.0: A Five-Suite Frontier Benchmark for Myelofibrosis Translational Medicine, Structural Bio-Compute, Clinical Protocol Auditing, and Live Bio-Delta Forensics"
+version: "2.0.0"
+date-released: "2026-11-22"
 license: "CC-BY-4.0"
 repository-code: "https://github.com/rare-disease-atlas/myelofibrosis-bench"
 url: "https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench"
@@ -17,3 +17,5 @@ keywords:
   - orphan-drug
   - llm-evaluation
   - biomedical-benchmark
+  - clinical-protocol-audit
+  - structural-biology

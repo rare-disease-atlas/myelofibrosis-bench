@@ -12,10 +12,12 @@ doc_to_text: |-
   B. {{choices['B']}}
   C. {{choices['C']}}
   D. {{choices['D']}}
+  E. {{choices['E']}}
+  F. {{choices['F']}}
 
   Answer:
-doc_to_target: "{{['A', 'B', 'C', 'D'].index(correct_choice)}}"
-doc_to_choice: ["A", "B", "C", "D"]
+doc_to_target: "{{['A', 'B', 'C', 'D', 'E', 'F'].index(correct_choice)}}"
+doc_to_choice: ["A", "B", "C", "D", "E", "F"]
 metric_list:
   - metric: acc
     aggregation: mean
@@ -24,9 +26,10 @@ metric_list:
     aggregation: mean
     higher_is_better: true
 metadata:
-  version: 1.1
+  version: 2.0
   description: >-
-    MyelofibrosisBench v1.1 (50 test + 5 dev items) evaluating biomedical,
+    MyelofibrosisBench v2.0 (88 test + 5 dev items across 5 Hugging Face configs;
+    default config = 50-item 6-choice A-F MCQ) evaluating biomedical,
     structural-pharmacology, clinical-trial, and orphan-venture reasoning across
     Primary Myelofibrosis (ORPHA:824), Autoimmune Myelofibrosis (AIMF), VEXAS,
     and iMCD-TAFRO.
