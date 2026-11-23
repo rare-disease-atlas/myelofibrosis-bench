@@ -1,40 +1,57 @@
 #!/usr/bin/env python3
 """
-MyelofibrosisBench-v2.0 Deterministic Evaluator (`evaluate_agent.py`)
+MyelofibrosisBench-v3.0 Deterministic Evaluator (`evaluate_agent.py`)
 =====================================================================
 100% Python standard-library evaluation harness for biomedical, clinical-trial,
-structural-pharmacology, and orphan-venture AI agents on MyelofibrosisBench-v2.0
-(88 test items + 5 few-shot dev exemplars across 5 Hugging Face configs:
-  1. `default` (`mcq_50`): 50 hardened 6-choice (A-F) items + 5 dev exemplars
-  2. `mf_adversarial_open`: 12 choice-free clinical/USPI/scoring/regulatory tasks
-  3. `mf_protocol_audit`: 8 dense MF/AIMF clinical protocols (incl. 2 clean controls)
-  4. `mf_raw_bio_compute`: 10 tasks requiring parsing real RCSB JAK2 PDBs & raw cohort tables
-  5. `mf_bio_delta_live`: 8 live late-2026 ClinicalTrials.gov v2 & PubMed temporal items)
+structural-pharmacology, and discovery AI agents on MyelofibrosisBench-v3.0:
+  - 102 test items + 5 few-shot dev exemplars across 7 Hugging Face configs:
+    1. `default` (`mcq_50`): 50 hardened 6-choice (A-F) items + 5 dev exemplars
+    2. `mf_adversarial_open`: 12 choice-free clinical/USPI/scoring/regulatory tasks
+    3. `mf_protocol_audit`: 8 dense MF/AIMF clinical protocols (incl. 2 clean controls)
+    4. `mf_raw_bio_compute`: 10 tasks requiring parsing real RCSB JAK2 PDBs & raw cohort tables
+    5. `mf_bio_delta_live`: 8 live late-2026 ClinicalTrials.gov v2 & PubMed temporal items
+    6. `mf_agentic_forensics`: 6 messy multi-file cohort/assay/NGS/PDB forensic tasks
+    7. `mf_frontier_research`: 8 real PDB Kabsch SO(3) + PhD-level biostatistics tasks
+  - Hidden-Key Discovery v3.0 Tracks (`artifacts/mf_discovery_v3/`):
+    - ChEMBL 2022-2025 Out-of-Series SAR (`jak2_potency`, `jak2_vs_jak1_selectivity`, `acvr1_hepcidin_potency`)
+    - Dec-2025 NCBI GEO `GSE300470` PBMC RNA-Seq Survival (`geo_survival_holdout`)
 
 Usage:
-  # Validate all 5 suites, schemas, balance, length-parity, zero-PII, and mock tests:
+  # Validate all 7 deterministic suites (102 test + 5 dev), schemas, compound tolerances,
+  # zero-PII, and blind Discovery v3.0 zero-leakage checks:
   PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --self-test
 
   # Score default 6-choice mcq_50 predictions locally:
   PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py \
       --predictions path/to/preds.jsonl --output-json report.json
 
-  # Score frontier-breaking suites locally:
-  PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --adversarial-open --predictions preds_adv.jsonl
-  PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --protocol-audit   --predictions preds_aud.jsonl
-  PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --raw-bio-compute  --predictions preds_rbc.jsonl
-  PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --bio-delta-live   --predictions preds_bd.jsonl
+  # Score frontier-breaking & v3.0 deterministic suites locally:
+  PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --adversarial-open   --predictions preds_adv.jsonl
+  PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --protocol-audit     --predictions preds_aud.jsonl
+  PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --raw-bio-compute    --predictions preds_rbc.jsonl
+  PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --bio-delta-live     --predictions preds_bd.jsonl
+  PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --agentic-forensics  --predictions preds_af.jsonl
+  PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --frontier-research  --predictions preds_fr.jsonl
 
-  # Grade any suite remotely via the stateless Rare Disease Venture Atlas Edge Grader:
+  # Grade any deterministic suite remotely via the stateless Edge Grader:
   PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py \
       --predictions preds.jsonl --grade-via-api --model-name "my-agent-v1"
+
+  # Grade a blind Discovery v3.0 CSV against hidden ground truth on the Edge Grader:
+  PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --grade-discovery \
+      --challenge geo_survival_holdout --predictions preds.csv \
+      --model-name "my-agent-v1" --submit-anonymous-score
 """
 
 from __future__ import annotations
 
 import argparse
 import collections
+import csv
+import gzip
+import io
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -42,7 +59,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-BENCHMARK_VERSION = "MyelofibrosisBench-v2.0"
+BENCHMARK_VERSION = "MyelofibrosisBench-v3.0"
 EXPECTED_TEST_COUNT = 50
 EXPECTED_PER_CATEGORY_TEST = 10
 EXPECTED_DEV_COUNT = 5
@@ -50,6 +67,47 @@ EXPECTED_PER_CATEGORY_DEV = 1
 MAX_OPTION_LENGTH_RATIO = 1.30
 FEEDBACK_ENDPOINT = "https://api.rare-disease-atlas.workers.dev/api/feedback"
 GRADE_ENDPOINT = "https://api.rare-disease-atlas.workers.dev/api/grade-benchmark"
+DISCOVERY_GRADE_ENDPOINT = "https://api.rare-disease-atlas.workers.dev/api/grade-discovery"
+
+DISCOVERY_CHALLENGES = (
+    "jak2_potency",
+    "jak2_vs_jak1_selectivity",
+    "acvr1_hepcidin_potency",
+    "geo_survival_holdout",
+)
+DISCOVERY_CHALLENGE_SPECS: dict[str, dict[str, Any]] = {
+    "jak2_potency": {
+        "id_col": "compound_id",
+        "value_cols": ("pred_pchembl_jak2",),
+        "aliases": {"pred_pchembl_jak2": ("prediction", "pred", "pchembl_jak2")},
+        "expected_rows": 100,
+    },
+    "jak2_vs_jak1_selectivity": {
+        "id_col": "compound_id",
+        "value_cols": ("pred_delta_pic50",),
+        "aliases": {
+            "pred_delta_pic50": (
+                "prediction",
+                "pred",
+                "delta_pic50",
+                "delta_pic50_jak2_minus_jak1",
+            )
+        },
+        "expected_rows": 100,
+    },
+    "acvr1_hepcidin_potency": {
+        "id_col": "compound_id",
+        "value_cols": ("pred_pchembl_acvr1",),
+        "aliases": {"pred_pchembl_acvr1": ("prediction", "pred", "pchembl_acvr1")},
+        "expected_rows": 80,
+    },
+    "geo_survival_holdout": {
+        "id_col": "patient_id",
+        "value_cols": ("risk_score", "prob_death_3yr"),
+        "aliases": {},
+        "expected_rows": 108,
+    },
+}
 
 EXPECTED_CATEGORIES = (
     "aimf_differential_triage",
@@ -73,20 +131,28 @@ def resolve_default_paths(script_dir: Path) -> dict[str, Path]:
     data_dir = script_dir / "data"
     if (data_dir / "test.jsonl").exists():
         return {
+            "repo_root": script_dir,
             "test": data_dir / "test.jsonl",
             "dev": data_dir / "dev.jsonl",
             "adversarial_open": data_dir / "mf_adversarial_open_test.jsonl",
             "protocol_audit": data_dir / "mf_protocol_audit_test.jsonl",
             "raw_bio_compute": data_dir / "mf_raw_bio_compute_test.jsonl",
             "bio_delta_live": data_dir / "mf_bio_delta_live_test.jsonl",
+            "agentic_forensics": data_dir / "mf_agentic_forensics_test.jsonl",
+            "frontier_research": data_dir / "mf_frontier_research_test.jsonl",
+            "discovery_dir": script_dir / "artifacts" / "mf_discovery_v3",
         }
     return {
+        "repo_root": script_dir,
         "test": script_dir / "myelofibrosis_bench.jsonl",
         "dev": script_dir / "myelofibrosis_bench_dev.jsonl",
         "adversarial_open": script_dir / "mf_adversarial_open.jsonl",
         "protocol_audit": script_dir / "mf_protocol_audit.jsonl",
         "raw_bio_compute": script_dir / "mf_raw_bio_compute.jsonl",
         "bio_delta_live": script_dir / "mf_bio_delta_live.jsonl",
+        "agentic_forensics": script_dir / "mf_agentic_forensics.jsonl",
+        "frontier_research": script_dir / "mf_frontier_research.jsonl",
+        "discovery_dir": script_dir / "artifacts" / "mf_discovery_v3",
     }
 
 
@@ -414,6 +480,40 @@ def evaluate_predictions(
     }
 
 
+def _strip_part_units(val: str) -> str:
+    s = str(val or "").strip()
+    s = re.sub(r"\s*(?:Å|A|%)\s*$", "", s, flags=re.IGNORECASE)
+    return s.strip()
+
+
+def _match_pipe_compound(extracted: str, expected: str, tol: float) -> bool:
+    """Match pipe-separated compound answers (e.g. WT1|1.57, 2.477|CONTINUE, 10.06|24)."""
+    if "|" not in expected or "|" not in extracted:
+        return False
+    exp_parts = [p.strip() for p in expected.split("|")]
+    pred_parts = [p.strip() for p in extracted.split("|")]
+    if len(exp_parts) != len(pred_parts):
+        return False
+    num_re = re.compile(r"^[+-]?\d+(?:\.\d+)?$")
+    for pp, ep in zip(pred_parts, exp_parts):
+        if num_re.fullmatch(ep):
+            pp_clean = _strip_part_units(pp)
+            if not num_re.fullmatch(pp_clean):
+                return False
+            # Integer sub-tokens (no decimal point) stay exact when tolerance < 1.0
+            if "." not in ep and tol < 1.0:
+                if abs(float(pp_clean) - float(ep)) > 1e-9:
+                    return False
+            else:
+                allowed_tol = max(tol, 1e-6) if tol > 0.0 else 1e-6
+                if abs(float(pp_clean) - float(ep)) > allowed_tol + 1e-9:
+                    return False
+        else:
+            if _norm_token(pp) != _norm_token(ep):
+                return False
+    return True
+
+
 def score_open_suite(
     items: list[dict[str, Any]],
     predictions: list[dict[str, Any]],
@@ -446,16 +546,17 @@ def score_open_suite(
         extracted = _extract_open_value(str(raw_ans))
         atype = str(item.get("answer_type", "exact_token")).lower()
         tol = float(item.get("tolerance", 0.0) or 0.0)
+        expected_str = str(item.get("expected_answer", ""))
         accepted = [
-            str(a) for a in (item.get("accepted_answers") or [item.get("expected_answer", "")])
+            str(a) for a in (item.get("accepted_answers") or [expected_str])
         ]
 
         is_correct = False
         if atype in ("integer", "number", "float"):
             pval = _parse_float(extracted)
-            exp = _parse_float(str(item.get("expected_answer", "")))
+            exp = _parse_float(expected_str)
             if pval is not None and exp is not None:
-                is_correct = abs(pval - exp) <= max(tol, 1e-6)
+                is_correct = abs(pval - exp) <= max(tol, 1e-6) + 1e-9
         elif atype == "date_ym":
             m = re.search(r"\b(\d{4}-\d{2})\b", extracted)
             pnorm = m.group(1) if m else _norm_token(extracted)
@@ -463,6 +564,8 @@ def score_open_suite(
         else:
             pnorm = _norm_token(extracted)
             is_correct = any(pnorm == _norm_token(a) for a in accepted)
+            if not is_correct and "|" in expected_str:
+                is_correct = _match_pipe_compound(extracted, expected_str, tol)
 
         graded += 1
         if is_correct:
@@ -598,6 +701,26 @@ def score_protocol_audit(
     }
 
 
+def _post_json(endpoint: str, payload: dict[str, Any], timeout: int = 30) -> dict[str, Any]:
+    body = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        endpoint,
+        data=body,
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "RareDiseaseVentureAtlas-MyelofibrosisBench/3.0",
+        },
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        resp_text = resp.read().decode("utf-8", errors="replace")
+        try:
+            parsed: Any = json.loads(resp_text)
+        except json.JSONDecodeError:
+            parsed = {"raw_response": resp_text}
+        return {"http_status": resp.status, "data": parsed}
+
+
 def grade_via_api(
     predictions: list[dict[str, Any]],
     model_name: str,
@@ -613,23 +736,94 @@ def grade_via_api(
         "publish_to_leaderboard": bool(publish),
         "predictions": predictions,
     }
-    body = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        endpoint,
-        data=body,
-        headers={
-            "Content-Type": "application/json",
-            "User-Agent": "RareDiseaseVentureAtlas-MyelofibrosisBench/2.0",
-        },
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=25) as resp:
-        resp_text = resp.read().decode("utf-8", errors="replace")
-        try:
-            parsed: Any = json.loads(resp_text)
-        except json.JSONDecodeError:
-            parsed = {"raw_response": resp_text}
-        return {"http_status": resp.status, "data": parsed}
+    return _post_json(endpoint, payload, timeout=25)
+
+
+def parse_discovery_csv_text(csv_text: str, challenge: str) -> list[dict[str, Any]]:
+    """Parse and validate a Discovery v3.0 prediction CSV in pure stdlib Python."""
+    if challenge not in DISCOVERY_CHALLENGE_SPECS:
+        raise ValueError(
+            f"Unknown discovery challenge '{challenge}'. "
+            f"Choose one of: {', '.join(DISCOVERY_CHALLENGES)}"
+        )
+    spec = DISCOVERY_CHALLENGE_SPECS[challenge]
+    reader = csv.DictReader(io.StringIO(csv_text))
+    if not reader.fieldnames:
+        raise ValueError("Discovery predictions CSV has no header row.")
+    fields = {f.strip(): f for f in reader.fieldnames if f and f.strip()}
+
+    id_col = spec["id_col"]
+    actual_id_col = fields.get(id_col) or fields.get("id")
+    if not actual_id_col:
+        raise ValueError(f"Missing ID column '{id_col}' in CSV headers: {sorted(fields)}")
+
+    col_map: dict[str, str] = {}
+    for vcol in spec["value_cols"]:
+        candidates = (vcol,) + tuple(spec["aliases"].get(vcol, ()))
+        matched = next((fields[c] for c in candidates if c in fields), None)
+        if not matched:
+            raise ValueError(
+                f"Missing required prediction column '{vcol}' for challenge '{challenge}' "
+                f"(found columns: {sorted(fields)})"
+            )
+        col_map[vcol] = matched
+
+    records: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    for row_num, row in enumerate(reader, start=2):
+        if not any(str(v or "").strip() for v in row.values()):
+            continue
+        rid = str(row.get(actual_id_col, "")).strip()
+        if not rid:
+            raise ValueError(f"CSV line {row_num}: empty '{id_col}'")
+        if rid in seen_ids:
+            raise ValueError(f"CSV line {row_num}: duplicate '{id_col}' value '{rid}'")
+        seen_ids.add(rid)
+
+        rec: dict[str, Any] = {id_col: rid}
+        for vcol, src_col in col_map.items():
+            raw_val = str(row.get(src_col, "")).strip()
+            try:
+                num = float(raw_val)
+            except ValueError as exc:
+                raise ValueError(
+                    f"CSV line {row_num} ({rid}): non-numeric '{vcol}' value {raw_val!r}"
+                ) from exc
+            if not math.isfinite(num):
+                raise ValueError(f"CSV line {row_num} ({rid}): non-finite '{vcol}' value {raw_val!r}")
+            if vcol == "prob_death_3yr" and not (0.0 <= num <= 1.0):
+                raise ValueError(
+                    f"CSV line {row_num} ({rid}): 'prob_death_3yr'={num} must be in [0.0, 1.0]"
+                )
+            rec[vcol] = num
+        records.append(rec)
+
+    if not records:
+        raise ValueError("Discovery predictions CSV contains zero prediction rows.")
+    return records
+
+
+def load_discovery_predictions(csv_path: Path, challenge: str) -> list[dict[str, Any]]:
+    return parse_discovery_csv_text(csv_path.read_text(encoding="utf-8-sig"), challenge)
+
+
+def grade_discovery_via_api(
+    predictions: list[dict[str, Any]],
+    challenge: str,
+    model_name: str,
+    endpoint: str = DISCOVERY_GRADE_ENDPOINT,
+    publish: bool = False,
+) -> dict[str, Any]:
+    clean_model = re.sub(r"[^A-Za-z0-9._:/-]+", "-", model_name.strip())[:80] or "anonymous-model"
+    payload = {
+        "benchmark": "myelofibrosis-bench-v3-discovery",
+        "benchmark_version": BENCHMARK_VERSION,
+        "challenge": challenge,
+        "model_name": clean_model,
+        "publish_to_leaderboard": bool(publish),
+        "predictions": predictions,
+    }
+    return _post_json(endpoint, payload, timeout=30)
 
 
 def print_summary(report: dict[str, Any]) -> None:
@@ -682,6 +876,140 @@ def print_summary(report: dict[str, Any]) -> None:
             )
 
 
+def _validate_discovery_artifacts(repo_root: Path, discovery_dir: Path) -> list[str]:
+    """Verify presence, blind schemas, zero leakage, and zero PII for Discovery v3.0."""
+    # 1. Confirm ZERO hidden test keys or Python bytecode anywhere in repo
+    for fpath in repo_root.rglob("*"):
+        if ".git" in fpath.parts:
+            continue
+        name = fpath.name
+        if (
+            "__pycache__" in fpath.parts
+            or fpath.suffix == ".pyc"
+            or name.endswith("_test_labels.csv")
+            or name in ("score_chembl_sar.py", "score_geo_survival.py")
+        ):
+            raise AssertionError(f"Forbidden test-key or bytecode artifact detected: {fpath}")
+
+    chembl_dir = discovery_dir / "chembl_sar"
+    geo_dir = discovery_dir / "geo_survival"
+
+    chembl_specs = (
+        ("jak2_train.csv", "jak2_test_blind.csv", 1000, 100, {"pchembl_jak2", "doc_year"}),
+        (
+            "jak2_jak1_train.csv",
+            "jak2_jak1_test_blind.csv",
+            741,
+            100,
+            {"pchembl_jak2", "pchembl_jak1", "delta_pic50_jak2_minus_jak1", "doc_year"},
+        ),
+        ("acvr1_train.csv", "acvr1_test_blind.csv", 400, 80, {"pchembl_acvr1", "doc_year"}),
+    )
+    forbidden_blind_cols = {
+        "pchembl",
+        "pchembl_jak2",
+        "pchembl_jak1",
+        "pchembl_acvr1",
+        "delta_pic50_jak2_minus_jak1",
+        "doc_year",
+        "os_time_days",
+        "os_event",
+        "transform_event",
+        "transform_time_days",
+    }
+
+    summary: list[str] = []
+    for train_name, test_name, exp_tr, exp_te, req_tr_cols in chembl_specs:
+        tr_p = chembl_dir / train_name
+        te_p = chembl_dir / test_name
+        assert tr_p.exists() and te_p.exists(), f"Missing ChEMBL files: {tr_p}, {te_p}"
+        with tr_p.open("r", encoding="utf-8") as fh:
+            tr_reader = csv.DictReader(fh)
+            tr_cols = set(tr_reader.fieldnames or [])
+            tr_rows = list(tr_reader)
+        with te_p.open("r", encoding="utf-8") as fh:
+            te_reader = csv.DictReader(fh)
+            te_cols = list(te_reader.fieldnames or [])
+            te_rows = list(te_reader)
+        assert req_tr_cols.issubset(tr_cols), f"{train_name} missing columns {req_tr_cols}"
+        assert te_cols == ["compound_id", "canonical_smiles"], f"{test_name} unexpected cols {te_cols}"
+        assert not (set(te_cols) & forbidden_blind_cols), f"Label leak in {test_name}"
+        assert len(tr_rows) == exp_tr, f"{train_name}: expected {exp_tr}, got {len(tr_rows)}"
+        assert len(te_rows) == exp_te, f"{test_name}: expected {exp_te}, got {len(te_rows)}"
+        tr_ids = {r["compound_id"] for r in tr_rows}
+        te_ids = {r["compound_id"] for r in te_rows}
+        assert not (tr_ids & te_ids), f"ID overlap in {test_name}"
+        tr_smiles = {r["canonical_smiles"] for r in tr_rows}
+        te_smiles = {r["canonical_smiles"] for r in te_rows}
+        assert not (tr_smiles & te_smiles), f"SMILES overlap between {train_name} and {test_name}"
+        summary.append(f"{test_name}={len(te_rows)}")
+
+    # 2. Verify GEO GSE300470 survival files
+    readme_p = geo_dir / "README_DATASET.md"
+    tr_clin_p = geo_dir / "train_clinical.csv"
+    te_clin_p = geo_dir / "test_clinical_blind.csv"
+    tr_expr_p = geo_dir / "train_expr_log2cpm.tsv.gz"
+    te_expr_p = geo_dir / "test_expr_log2cpm.tsv.gz"
+    for p in (readme_p, tr_clin_p, te_clin_p, tr_expr_p, te_expr_p):
+        assert p.exists() and p.stat().st_size > 0, f"Missing or empty GEO file: {p}"
+
+    with tr_clin_p.open("r", encoding="utf-8") as fh:
+        tr_clin_reader = csv.DictReader(fh)
+        tr_clin_rows = list(tr_clin_reader)
+    with te_clin_p.open("r", encoding="utf-8") as fh:
+        te_clin_reader = csv.DictReader(fh)
+        te_clin_cols = list(te_clin_reader.fieldnames or [])
+        te_clin_rows = list(te_clin_reader)
+    assert len(tr_clin_rows) == 250, f"train_clinical.csv expected 250, got {len(tr_clin_rows)}"
+    assert len(te_clin_rows) == 108, f"test_clinical_blind.csv expected 108, got {len(te_clin_rows)}"
+    expected_te_clin_cols = [
+        "patient_id",
+        "age",
+        "sex",
+        "diagnosis",
+        "jak2v617f",
+        "calr",
+        "mpl",
+        "dipss_category",
+    ]
+    assert te_clin_cols == expected_te_clin_cols, f"Unexpected blind clinical cols: {te_clin_cols}"
+    assert not (set(te_clin_cols) & forbidden_blind_cols), "Outcome column leaked in test_clinical_blind.csv"
+
+    tr_pids = [r["patient_id"] for r in tr_clin_rows]
+    te_pids = [r["patient_id"] for r in te_clin_rows]
+    assert not (set(tr_pids) & set(te_pids)), "Train/test patient_id overlap in GEO survival"
+
+    for expr_p, expected_pids in ((tr_expr_p, tr_pids), (te_expr_p, te_pids)):
+        with gzip.open(expr_p, "rt", encoding="utf-8") as gz:
+            header = gz.readline().rstrip("\r\n").split("\t")
+            gene_count = sum(1 for ln in gz if ln.strip())
+        assert header[0] == "gene_symbol", f"{expr_p.name} bad header: {header[0]}"
+        assert header[1:] == expected_pids, f"{expr_p.name} sample IDs mismatch clinical CSV"
+        assert gene_count == 1513, f"{expr_p.name}: expected 1513 genes, got {gene_count}"
+
+    # Zero-PII check on discovery text/csv/md files
+    for fpath in sorted(discovery_dir.rglob("*")):
+        if fpath.is_file() and fpath.suffix in (".csv", ".md"):
+            txt = fpath.read_text(encoding="utf-8")
+            assert not EMAIL_PATTERN.search(txt) and not LOCAL_PATH_PATTERN.search(txt), (
+                f"PII or local path detected in {fpath}"
+            )
+
+    # Verify discovery CSV parser across all 4 challenges
+    dummy_csvs = {
+        "jak2_potency": "compound_id,pred_pchembl_jak2\nJAK2_TEST_001,6.50\nJAK2_TEST_002,7.10\n",
+        "jak2_vs_jak1_selectivity": "compound_id,pred_delta_pic50\nSEL_TEST_001,0.38\nSEL_TEST_002,-0.13\n",
+        "acvr1_hepcidin_potency": "compound_id,pred_pchembl_acvr1\nACVR1_TEST_001,7.15\nACVR1_TEST_002,6.75\n",
+        "geo_survival_holdout": "patient_id,risk_score,prob_death_3yr\nMFPT_TE_001,0.42,0.38\nMFPT_TE_002,0.91,0.67\n",
+    }
+    for ch, csv_txt in dummy_csvs.items():
+        parsed = parse_discovery_csv_text(csv_txt, ch)
+        assert len(parsed) == 2, f"Discovery CSV parse failed for {ch}"
+
+    summary.append("geo_test_clinical_blind=108(1513genes)")
+    return summary
+
+
 def run_self_test(paths: dict[str, Path]) -> int:
     print(f"[self-test] Loading mcq_50 test split from {paths['test']} ...")
     test_items = load_jsonl(paths["test"])
@@ -726,29 +1054,71 @@ def run_self_test(paths: dict[str, Path]) -> int:
     mock_report = evaluate_predictions(test_items, mock_preds)
     assert mock_report["correct_answers"] == EXPECTED_TEST_COUNT // 2
 
-    # Validate frontier suites if present
+    repo_root = paths["repo_root"]
+    is_repo_layout = (repo_root / "data" / "test.jsonl").exists()
+    total_deterministic_test = len(test_items)
+
+    # Validate all 5 open / compute / live / forensics / research suites
     extra_summary = []
     for key, label, exp_n in (
         ("adversarial_open", "mf_adversarial_open", 12),
         ("raw_bio_compute", "mf_raw_bio_compute", 10),
         ("bio_delta_live", "mf_bio_delta_live", 8),
+        ("agentic_forensics", "mf_agentic_forensics", 6),
+        ("frontier_research", "mf_frontier_research", 8),
     ):
         p = paths[key]
-        if p.exists():
-            rows = load_jsonl(p)
-            assert len(rows) == exp_n, f"{label}: expected {exp_n}, got {len(rows)}"
-            for r in rows:
-                pii = check_zero_pii(r, r.get("id", label))
-                assert not pii, pii
-            o_preds = [{"id": r["id"], "answer": str(r["expected_answer"])} for r in rows]
-            o_res = score_open_suite(rows, o_preds, label=label)
-            assert o_res["overall_accuracy_pct"] == 100.0, o_res
-            extra_summary.append(f"{label}={len(rows)}")
+        if is_repo_layout:
+            assert p.exists(), f"Missing required suite file: {p}"
+        if not p.exists():
+            continue
+        rows = load_jsonl(p)
+        assert len(rows) == exp_n, f"{label}: expected {exp_n}, got {len(rows)}"
+        total_deterministic_test += len(rows)
+        for r in rows:
+            pii = check_zero_pii(r, r.get("id", label))
+            assert not pii, pii
+            if is_repo_layout:
+                for rel in r.get("artifact_files", []):
+                    assert (repo_root / rel).exists(), f"{label} ({r.get('id')}): missing artifact {rel}"
+        o_preds = [{"id": r["id"], "answer": str(r["expected_answer"])} for r in rows]
+        o_res = score_open_suite(rows, o_preds, label=label)
+        assert o_res["overall_accuracy_pct"] == 100.0, o_res
+
+        if key == "frontier_research":
+            # Verify pipe-separated compound tolerance rules (WT1|1.57, 2.477|CONTINUE, 10.06|24)
+            fr_by_id = {r["id"]: r for r in rows}
+            tol_pass = [
+                {"id": "mf-fr-003", "answer": "WT1|1.573"},
+                {"id": "mf-fr-003", "answer": "WT1|+1.54"},
+                {"id": "mf-fr-006", "answer": "2.477 | continue"},
+                {"id": "mf-fr-008", "answer": "10.062|24"},
+                {"id": "mf-fr-008", "answer": "10.01 A|24"},
+            ]
+            for tp in tol_pass:
+                r = score_open_suite([fr_by_id[tp["id"]]], [tp], label=label)
+                assert r["correct_count"] == 1, f"Expected pass for compound {tp}: {r}"
+            tol_fail = [
+                {"id": "mf-fr-003", "answer": "PRTN3|1.57"},
+                {"id": "mf-fr-003", "answer": "WT1|1.12"},
+                {"id": "mf-fr-006", "answer": "2.828|CROSS"},
+                {"id": "mf-fr-008", "answer": "10.06|25"},
+                {"id": "mf-fr-008", "answer": "10.06|24.04"},
+                {"id": "mf-fr-008", "answer": "10.21|24"},
+            ]
+            for tf in tol_fail:
+                r = score_open_suite([fr_by_id[tf["id"]]], [tf], label=label)
+                assert r["correct_count"] == 0, f"Expected fail for compound {tf}: {r}"
+
+        extra_summary.append(f"{label}={len(rows)}")
 
     pa_path = paths["protocol_audit"]
+    if is_repo_layout:
+        assert pa_path.exists(), f"Missing required suite file: {pa_path}"
     if pa_path.exists():
         pa_rows = load_jsonl(pa_path)
         assert len(pa_rows) == 8, f"mf_protocol_audit: expected 8, got {len(pa_rows)}"
+        total_deterministic_test += len(pa_rows)
         for r in pa_rows:
             pii = check_zero_pii(r, r.get("id", "mf_protocol_audit"))
             assert not pii, pii
@@ -757,10 +1127,23 @@ def run_self_test(paths: dict[str, Path]) -> int:
         assert pa_res["exact_set_match_pct"] == 100.0, pa_res
         extra_summary.append(f"mf_protocol_audit={len(pa_rows)}")
 
+    if is_repo_layout:
+        assert total_deterministic_test == 102, (
+            f"Expected 102 deterministic test items across 7 suites, got {total_deterministic_test}"
+        )
+
+    discovery_summary: list[str] = []
+    discovery_dir = paths["discovery_dir"]
+    if is_repo_layout or discovery_dir.exists():
+        assert discovery_dir.exists(), f"Missing discovery directory: {discovery_dir}"
+        discovery_summary = _validate_discovery_artifacts(repo_root, discovery_dir)
+
     choice_dist = dict(sorted(collections.Counter(it["correct_choice"] for it in test_items).items()))
+    disc_msg = f" + discovery_v3 (zero-leakage): {', '.join(discovery_summary)}" if discovery_summary else ""
     print(
         f"[self-test] PASS — {BENCHMARK_VERSION}: mcq_50={len(test_items)} (6-choice A-F balance {choice_dist}, "
-        f"dev={len(dev_items)}, oracle=100.0%, mock=50.0%) + frontier suites: {', '.join(extra_summary)}."
+        f"dev={len(dev_items)}, oracle=100.0%, mock=50.0%) + suites ({total_deterministic_test} test + {len(dev_items)} dev): "
+        f"{', '.join(extra_summary)}{disc_msg}."
     )
     return 0
 
@@ -780,6 +1163,18 @@ def main() -> int:
     parser.add_argument("--raw-bio-file", type=Path, default=paths["raw_bio_compute"])
     parser.add_argument("--bio-delta-live", action="store_true", help="Grade mf_bio_delta_live (8 items).")
     parser.add_argument("--bio-delta-file", type=Path, default=paths["bio_delta_live"])
+    parser.add_argument("--agentic-forensics", action="store_true", help="Grade mf_agentic_forensics (6 items).")
+    parser.add_argument("--agentic-forensics-file", type=Path, default=paths["agentic_forensics"])
+    parser.add_argument("--frontier-research", action="store_true", help="Grade mf_frontier_research (8 items).")
+    parser.add_argument("--frontier-research-file", type=Path, default=paths["frontier_research"])
+    parser.add_argument("--grade-discovery", action="store_true", help="Parse Discovery v3.0 CSV and POST to Edge Grader.")
+    parser.add_argument(
+        "--challenge",
+        choices=DISCOVERY_CHALLENGES,
+        default=None,
+        help="Hidden-key Discovery v3.0 challenge track for --grade-discovery.",
+    )
+    parser.add_argument("--discovery-endpoint", type=str, default=DISCOVERY_GRADE_ENDPOINT)
     parser.add_argument("--predictions", type=Path)
     parser.add_argument("--output-json", type=Path)
     parser.add_argument("--self-test", action="store_true")
@@ -796,10 +1191,48 @@ def main() -> int:
         paths["protocol_audit"] = args.protocol_audit_file
         paths["raw_bio_compute"] = args.raw_bio_file
         paths["bio_delta_live"] = args.bio_delta_file
+        paths["agentic_forensics"] = args.agentic_forensics_file
+        paths["frontier_research"] = args.frontier_research_file
         return run_self_test(paths)
 
     if not args.predictions:
-        parser.error("Provide --predictions path/to/preds.jsonl or run with --self-test.")
+        parser.error("Provide --predictions path/to/preds.(jsonl|csv) or run with --self-test.")
+
+    if args.grade_discovery:
+        if not args.challenge:
+            parser.error("--challenge is required when using --grade-discovery.")
+        try:
+            disc_preds = load_discovery_predictions(args.predictions, args.challenge)
+        except (OSError, ValueError) as exc:
+            print(f"Discovery CSV error: {exc}", file=sys.stderr)
+            return 1
+        try:
+            res = grade_discovery_via_api(
+                disc_preds,
+                args.challenge,
+                args.model_name or "anonymous-model",
+                endpoint=args.discovery_endpoint,
+                publish=bool(args.submit_anonymous_score),
+            )
+            print(f"Discovery grading completed (HTTP {res['http_status']}):")
+            print(json.dumps(res["data"], indent=2, ensure_ascii=False))
+            if args.output_json:
+                args.output_json.parent.mkdir(parents=True, exist_ok=True)
+                args.output_json.write_text(
+                    json.dumps(res["data"], indent=2, ensure_ascii=False) + "\n",
+                    encoding="utf-8",
+                )
+            return 0
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")
+            print(
+                f"Discovery grading HTTP {exc.code} ({args.discovery_endpoint}): {err_body}",
+                file=sys.stderr,
+            )
+            return 2
+        except urllib.error.URLError as exc:
+            print(f"Discovery grading error ({args.discovery_endpoint}): {exc}", file=sys.stderr)
+            return 2
 
     preds = load_jsonl(args.predictions)
 
@@ -812,6 +1245,10 @@ def main() -> int:
         benchmark_key = "mf-raw-bio"
     elif args.bio_delta_live:
         benchmark_key = "mf-bio-delta"
+    elif args.agentic_forensics:
+        benchmark_key = "mf-agentic-forensics"
+    elif args.frontier_research:
+        benchmark_key = "mf-frontier-research"
 
     if args.grade_via_api or args.submit_anonymous_score:
         try:
@@ -831,6 +1268,13 @@ def main() -> int:
                     encoding="utf-8",
                 )
             return 0
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")
+            print(
+                f"Remote grading HTTP {exc.code} ({args.grade_endpoint}): {err_body}",
+                file=sys.stderr,
+            )
+            return 2
         except urllib.error.URLError as exc:
             print(f"Remote grading error ({args.grade_endpoint}): {exc}", file=sys.stderr)
             return 2
@@ -841,6 +1285,10 @@ def main() -> int:
         report = score_open_suite(load_jsonl(args.raw_bio_file), preds, label="mf_raw_bio_compute")
     elif args.bio_delta_live:
         report = score_open_suite(load_jsonl(args.bio_delta_file), preds, label="mf_bio_delta_live")
+    elif args.agentic_forensics:
+        report = score_open_suite(load_jsonl(args.agentic_forensics_file), preds, label="mf_agentic_forensics")
+    elif args.frontier_research:
+        report = score_open_suite(load_jsonl(args.frontier_research_file), preds, label="mf_frontier_research")
     elif args.protocol_audit:
         report = score_protocol_audit(load_jsonl(args.protocol_audit_file), preds)
     else:

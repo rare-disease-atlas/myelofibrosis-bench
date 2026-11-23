@@ -1,0 +1,15 @@
+JAK2 JH2 V617F Allosteric Lead Screen — Biochemical & Cellular PK Assay Metadata
+==============================================================================
+Assay Date: 2025-09-18
+Library: 60 novel JAK2 JH2 pseudokinase allosteric-pocket compounds across 3 assay plates (PLT-01, PLT-02, PLT-03; n=3 technical replicates each).
+
+1. Enzymology & Physiological ATP Competition:
+   - Off-target catalytic counter-screen (`jak2_jh1_wt_ki`): orthosteric ATP-competitive binding at the JAK2 JH1 hinge, Km_ATP(JH1) = 12.5 uM.
+   - Physiological intracellular [ATP] = 2000 uM (2.0 mM) in target myeloid progenitors.
+   - On-target pseudokinase screen (`jak2_jh2_v617f_ki`): all compounds in this series are JH2 allosteric binders that are non-ATP-competitive on JH1 and bind the JH2 site non-competitively with respect to physiological ATP (zero intracellular ATP Cheng-Prusoff shift on JH2 V617F; IC50_cell(JH2 V617F) = Ki(JH2 V617F), whereas orthosteric IC50_cell(JH1 WT) = Ki(JH1 WT) * (1 + [ATP] / Km_ATP(JH1))).
+
+2. Assay Solubility QC:
+   - In-assay nephelometry (`turbidity_nephelometry_ntu`) was recorded in every well; readings > 50.0 NTU indicate compound precipitation/colloidal aggregation and invalidate biochemical Ki measurements.
+
+3. PK Margin Definition:
+   - Unbound clinical exposure Cmax,u is derived from total plasma Cmax (`total_cmax_ng_ml`), molecular weight (`mw_da`), and plasma protein binding (`ppb_pct`).

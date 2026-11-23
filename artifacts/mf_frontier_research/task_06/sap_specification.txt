@@ -1,0 +1,33 @@
+PHASE 3 RANDOMIZED TRIAL STATISTICAL ANALYSIS PLAN (SAP EXCERPT)
+=================================================================
+Study Design:
+  Multicenter, randomized (2:1 Experimental vs. Best Available Therapy [BAT]),
+  open-label Phase 3 trial in DIPSS-Plus Intermediate-2 and High-risk Myelofibrosis
+  (N = 420 enrolled in the Intention-to-Treat [ITT] population, `itt_flag == 1`).
+  Randomization stratification factor: `dipss_plus_stratum` (`Int-2`, `High`).
+
+Primary Efficacy Endpoint & Hypothesis Test:
+  Primary endpoint: Overall Survival (`os_months`, `event` = 1 for death, 0 for censored).
+  Primary test: Stratified Mantel-Haenszel log-rank test stratified by `dipss_plus_stratum`
+  in the ITT population, using the exact hypergeometric variance at each distinct event
+  time t_j within stratum s:
+      O_1 - E_1 = sum_s sum_j (d_{1,s,j} - n_{1,s,j} * d_{s,j} / n_{s,j})
+      V         = sum_s sum_j [n_{1,s,j} * n_{0,s,j} * d_{s,j} * (n_{s,j} - d_{s,j}) / (n_{s,j}^2 * (n_{s,j} - 1))]
+  where group 1 = Experimental and group 0 = BAT, and the standardized test statistic
+  (positive Z favoring the Experimental arm, i.e., fewer deaths than expected on Experimental) is:
+      Z_strat = (E_1 - O_1) / sqrt(V) = sum_s sum_j (E_{1,s,j} - d_{1,s,j}) / sqrt(V).
+
+Event-Driven Interim Efficacy Analysis & Group-Sequential Stopping Boundary:
+  - Planned total deaths at final analysis: D_max = 440 events.
+  - Overall familywise Type I error: one-sided alpha = 0.025 (equivalent to two-sided alpha = 0.05).
+  - Alpha-spending function: Lan-DeMets (1983) O'Brien-Fleming spending function
+    for one-sided alpha = 0.025 as a function of observed information fraction t = d_obs / D_max:
+        alpha*(t) = 2 * [1 - Phi( Phi^{-1}(1 - alpha / 2) / sqrt(t) )]
+    where Phi(.) and Phi^{-1}(.) denote the standard normal CDF and inverse CDF.
+  - Look schedule: Single prespecified interim efficacy look (zero prior alpha spent at
+    earlier looks); thus the interim one-sided significance threshold is alpha_1 = alpha*(t)
+    with critical efficacy stopping boundary:
+        Z_crit = Phi^{-1}(1 - alpha*(t)).
+  - Independent DSMB decision rule:
+      - `CROSS`    if Z_strat >= Z_crit (reject H0 early for OS superiority)
+      - `CONTINUE` if Z_strat <  Z_crit (continue trial to final 440-event analysis).

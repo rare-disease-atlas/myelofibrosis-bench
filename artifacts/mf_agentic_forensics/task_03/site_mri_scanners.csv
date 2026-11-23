@@ -1,0 +1,9 @@
+site_id,region,scanner_vendor,field_strength_tesla,r2star_scale_vs_1_5t,calibration_notes
+SITE-01,Northeast,Siemens Aera,1.5T,1.0,1.5T reference magnet; apply Wood et al. Blood 2005 1.5T R2* calibration directly (LIC = 0.0254*R2* + 0.202).
+SITE-02,Midwest,GE Optima MR450w,1.5T,1.0,1.5T reference magnet; apply Wood et al. Blood 2005 1.5T R2* calibration directly.
+SITE-03,West,Philips Ingenia,3.0T,2.0,3.0T field strength; hepatic R2* scales 2.0x relative to 1.5T (convert R2*_1.5T = R2*_measured / 2.0 prior to 1.5T Wood LIC calibration).
+SITE-04,South,Siemens Avanto,1.5T,1.0,1.5T reference magnet; apply Wood et al. Blood 2005 1.5T R2* calibration directly.
+SITE-05,Mid-Atlantic,Siemens Skyra,3.0T,2.0,3.0T field strength; hepatic R2* scales 2.0x relative to 1.5T (convert R2*_1.5T = R2*_measured / 2.0 prior to 1.5T Wood LIC calibration).
+SITE-06,Southwest,GE Signa Artist,1.5T,1.0,1.5T reference magnet; apply Wood et al. Blood 2005 1.5T R2* calibration directly.
+SITE-07,Northwest,Philips Achieva,3.0T,2.0,3.0T field strength; hepatic R2* scales 2.0x relative to 1.5T (convert R2*_1.5T = R2*_measured / 2.0 prior to 1.5T Wood LIC calibration).
+SITE-08,Southeast,GE Signa Explorer,1.5T,1.0,1.5T reference magnet; apply Wood et al. Blood 2005 1.5T R2* calibration directly.

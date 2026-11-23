@@ -1,0 +1,13 @@
+Multi-Center Bone Marrow Transcriptomics Array Manifest (Clonal PMF vs. Reversible AIMF)
+========================================================================================
+Cohort: 96 bone marrow mononuclear RNA samples profiled on Illumina HumanHT-12 v4 log2-normalized
+expression platform across two clinical hematopathology centers (Center_A, Center_B).
+
+Legacy Symbol Mapping Note:
+Legacy spreadsheet export converted several HGNC septin/membrane-associated ring-CH-type symbols
+to date strings in probe_annotation.tsv: 1-Mar -> MARCHF1, 3-Mar -> MARCHF3, 5-Mar -> MARCHF5,
+2-Sep -> SEPTIN2, 7-Sep -> SEPTIN7, 1-Dec -> DELEC1.
+
+Platform QC Probes:
+Sex-chromosome expression control probes XIST (female inactive-X transcript) and RPS4Y1
+(Y-linked ribosomal protein) are included alongside autosomal myeloid and stromal panels.

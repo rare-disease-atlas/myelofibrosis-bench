@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use MyelofibrosisBench in your research, evaluations, or agent benchmarks, please cite it as below."
-title: "MyelofibrosisBench v2.0: A Five-Suite Frontier Benchmark for Myelofibrosis Translational Medicine, Structural Bio-Compute, Clinical Protocol Auditing, and Live Bio-Delta Forensics"
-version: "2.0.0"
+title: "MyelofibrosisBench v3.0 (Discovery Edition): A Seven-Suite Translational Benchmark and Blind Experimental Discovery Challenge for Myelofibrosis"
+version: "3.0.0"
 date-released: "2026-11-22"
 license: "CC-BY-4.0"
 repository-code: "https://github.com/rare-disease-atlas/myelofibrosis-bench"
@@ -19,3 +19,7 @@ keywords:
   - biomedical-benchmark
   - clinical-protocol-audit
   - structural-biology
+  - kabsch-alignment
+  - chembl-sar
+  - rna-seq
+  - survival-analysis

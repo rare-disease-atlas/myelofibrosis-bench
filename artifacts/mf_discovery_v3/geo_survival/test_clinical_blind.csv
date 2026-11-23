@@ -1,0 +1,109 @@
+patient_id,age,sex,diagnosis,jak2v617f,calr,mpl,dipss_category
+MFPT_TE_001,68,Female,Post PV-MF,Positive,Negative,Negative,High
+MFPT_TE_002,62,Male,Post PV-MF,NA,NA,NA,High
+MFPT_TE_003,55,Male,Post ET-MF,Positive,Negative,Negative,Intermediate-2
+MFPT_TE_004,53,Male,"PMF, overt fibrotic stage",Negative,Positive,Negative,Intermediate-1
+MFPT_TE_005,51,Female,Post ET-MF,Negative,Positive,Negative,Intermediate-2
+MFPT_TE_006,74,Female,Post ET-MF,Negative,Positive,Negative,Intermediate-2
+MFPT_TE_007,71,Female,"PMF, overt fibrotic stage",NA,NA,NA,Intermediate-2
+MFPT_TE_008,84,Male,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-2
+MFPT_TE_009,52,Female,Post ET-MF,Negative,Positive,Negative,Intermediate-2
+MFPT_TE_010,86,Male,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-2
+MFPT_TE_011,65,Female,Post PV-MF,Positive,Negative,Negative,Intermediate-1
+MFPT_TE_012,56,Male,Post ET-MF,Positive,Negative,Negative,Intermediate-1
+MFPT_TE_013,74,Male,"PMF, prefibrotic/early stage",NA,NA,NA,Intermediate-1
+MFPT_TE_014,74,Male,"PMF, prefibrotic/early stage",Positive,Negative,Negative,Intermediate-1
+MFPT_TE_015,65,Male,Post PV-MF,Positive,Negative,Negative,Intermediate-2
+MFPT_TE_016,81,Female,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-1
+MFPT_TE_017,73,Male,"PMF, overt fibrotic stage",Negative,Negative,Negative,Intermediate-2
+MFPT_TE_018,48,Female,Post ET-MF,Negative,Negative,Negative,Intermediate-2
+MFPT_TE_019,76,Male,"PMF, overt fibrotic stage",NA,NA,NA,Intermediate-2
+MFPT_TE_020,68,Male,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-2
+MFPT_TE_021,81,Male,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-2
+MFPT_TE_022,60,Male,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-1
+MFPT_TE_023,49,Female,"PMF, overt fibrotic stage",NA,NA,NA,Intermediate-1
+MFPT_TE_024,69,Male,"PMF, overt fibrotic stage",NA,NA,NA,Intermediate-2
+MFPT_TE_025,74,Male,Post PV-MF,Positive,Negative,Negative,Intermediate-2
+MFPT_TE_026,66,Male,"PMF, overt fibrotic stage",Negative,Positive,Negative,Intermediate-1
+MFPT_TE_027,47,Female,"PMF, prefibrotic/early stage",NA,NA,NA,Low
+MFPT_TE_028,78,Male,"PMF, overt fibrotic stage",NA,NA,NA,Intermediate-1
+MFPT_TE_029,78,Male,Post PV-MF,Positive,Negative,Negative,Intermediate-2
+MFPT_TE_030,54,Male,"PMF, overt fibrotic stage",Negative,Positive,Negative,Intermediate-2
+MFPT_TE_031,63,Male,"PMF, overt fibrotic stage",Positive,Negative,Negative,Low
+MFPT_TE_032,50,Female,Post ET-MF,Negative,Positive,Negative,Low
+MFPT_TE_033,49,Female,"PMF, overt fibrotic stage",Negative,Positive,Negative,Low
+MFPT_TE_034,76,Female,Post PV-MF,NA,NA,NA,Intermediate-1
+MFPT_TE_035,46,Male,"PMF, overt fibrotic stage",NA,NA,NA,Intermediate-2
+MFPT_TE_036,60,Male,Post PV-MF,Positive,Negative,Negative,Intermediate-1
+MFPT_TE_037,65,Female,Post PV-MF,Positive,Negative,Negative,High
+MFPT_TE_038,63,Female,"PMF, overt fibrotic stage",NA,NA,NA,Intermediate-1
+MFPT_TE_039,76,Female,"PMF, overt fibrotic stage",Negative,Negative,Negative,High
+MFPT_TE_040,72,Female,"PMF, overt fibrotic stage",Negative,Negative,Positive,Intermediate-1
+MFPT_TE_041,46,Male,Post ET-MF,Negative,Positive,Negative,Low
+MFPT_TE_042,77,Female,Post ET-MF,Positive,Negative,Negative,Intermediate-2
+MFPT_TE_043,71,Female,Post PV-MF,Positive,Negative,Negative,Intermediate-2
+MFPT_TE_044,55,Female,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-1
+MFPT_TE_045,60,Female,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-1
+MFPT_TE_046,63,Male,Post ET-MF,NA,NA,NA,High
+MFPT_TE_047,78,Male,Post PV-MF,NA,NA,NA,Intermediate-1
+MFPT_TE_048,74,Female,Post ET-MF,NA,NA,NA,High
+MFPT_TE_049,42,Male,"PMF, overt fibrotic stage",Negative,Negative,Negative,Intermediate-2
+MFPT_TE_050,56,Female,Post ET-MF,Positive,Negative,Negative,Intermediate-2
+MFPT_TE_051,29,Female,"PMF, prefibrotic/early stage",Positive,Negative,Negative,Low
+MFPT_TE_052,70,Male,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-2
+MFPT_TE_053,75,Female,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-1
+MFPT_TE_054,58,Female,Post PV-MF,Positive,Negative,Negative,Intermediate-1
+MFPT_TE_055,64,Male,Post ET-MF,Positive,Negative,Negative,Intermediate-2
+MFPT_TE_056,67,Female,"PMF, prefibrotic/early stage",Negative,Positive,Negative,Intermediate-2
+MFPT_TE_057,43,Male,"PMF, overt fibrotic stage",Negative,Negative,Negative,Low
+MFPT_TE_058,35,Male,"PMF, prefibrotic/early stage",Negative,Positive,Negative,Low
+MFPT_TE_059,61,Male,Post ET-MF,Negative,Positive,Negative,Intermediate-2
+MFPT_TE_060,76,Female,Post PV-MF,Positive,Negative,Negative,High
+MFPT_TE_061,74,Female,Post PV-MF,NA,NA,NA,High
+MFPT_TE_062,77,Male,Post ET-MF,Positive,Negative,Negative,Intermediate-2
+MFPT_TE_063,75,Female,Post PV-MF,NA,NA,NA,Intermediate-1
+MFPT_TE_064,55,Female,"PMF, overt fibrotic stage",NA,NA,NA,High
+MFPT_TE_065,68,Female,Post PV-MF,NA,NA,NA,Intermediate-2
+MFPT_TE_066,53,Male,"PMF, overt fibrotic stage",Negative,Negative,Positive,Intermediate-1
+MFPT_TE_067,49,Female,"PMF, overt fibrotic stage",Negative,Positive,Negative,Intermediate-1
+MFPT_TE_068,65,Male,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-2
+MFPT_TE_069,68,Male,"PMF, overt fibrotic stage",Positive,Negative,Positive,Intermediate-2
+MFPT_TE_070,70,Female,Post ET-MF,Positive,Negative,Negative,Intermediate-2
+MFPT_TE_071,67,Male,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-2
+MFPT_TE_072,60,Female,"PMF, prefibrotic/early stage",Negative,Negative,Negative,Intermediate-1
+MFPT_TE_073,72,Male,"PMF, prefibrotic/early stage",NA,NA,NA,Intermediate-1
+MFPT_TE_074,49,Male,"PMF, overt fibrotic stage",NA,NA,NA,Intermediate-2
+MFPT_TE_075,81,Male,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-2
+MFPT_TE_076,86,Female,"PMF, overt fibrotic stage",NA,NA,NA,Intermediate-2
+MFPT_TE_077,83,Male,"PMF, overt fibrotic stage",NA,NA,NA,Intermediate-2
+MFPT_TE_078,66,Male,"PMF, overt fibrotic stage",NA,NA,NA,Intermediate-1
+MFPT_TE_079,74,Male,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-2
+MFPT_TE_080,86,Male,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-2
+MFPT_TE_081,63,Female,"PMF, overt fibrotic stage",Positive,Negative,Negative,Low
+MFPT_TE_082,33,Female,"PMF, overt fibrotic stage",Negative,Positive,Negative,Intermediate-1
+MFPT_TE_083,70,Female,"PMF, prefibrotic/early stage",Negative,Negative,Positive,Intermediate-1
+MFPT_TE_084,70,Male,"PMF, overt fibrotic stage",NA,NA,NA,High
+MFPT_TE_085,65,Female,Post ET-MF,Negative,Positive,Negative,Intermediate-1
+MFPT_TE_086,76,Male,"PMF, prefibrotic/early stage",Negative,Negative,Positive,Intermediate-2
+MFPT_TE_087,54,Male,"PMF, overt fibrotic stage",Positive,Negative,Negative,Low
+MFPT_TE_088,83,Male,Post ET-MF,Negative,Positive,Negative,Intermediate-1
+MFPT_TE_089,31,Male,"PMF, overt fibrotic stage",Negative,Positive,Negative,Low
+MFPT_TE_090,70,Male,Post ET-MF,Negative,Positive,Negative,Intermediate-2
+MFPT_TE_091,42,Female,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-2
+MFPT_TE_092,47,Female,"PMF, overt fibrotic stage",Negative,Negative,Negative,Intermediate-2
+MFPT_TE_093,84,Male,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-2
+MFPT_TE_094,65,Male,Post PV-MF,Positive,Negative,Negative,High
+MFPT_TE_095,43,Male,Post ET-MF,Negative,Negative,Negative,Intermediate-2
+MFPT_TE_096,63,Male,Post PV-MF,Positive,Negative,Negative,Intermediate-1
+MFPT_TE_097,56,Female,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-2
+MFPT_TE_098,57,Male,"PMF, prefibrotic/early stage",Positive,Negative,Negative,Low
+MFPT_TE_099,73,Male,Post PV-MF,Positive,Negative,Negative,High
+MFPT_TE_100,60,Female,"PMF, overt fibrotic stage",Negative,Negative,Positive,Intermediate-2
+MFPT_TE_101,80,Female,"PMF, overt fibrotic stage",Negative,Negative,Negative,Intermediate-2
+MFPT_TE_102,58,Female,"PMF, overt fibrotic stage",Positive,Negative,Negative,Low
+MFPT_TE_103,66,Female,"PMF, overt fibrotic stage",Positive,Negative,Negative,Intermediate-2
+MFPT_TE_104,78,Female,Post ET-MF,NA,NA,NA,Intermediate-1
+MFPT_TE_105,82,Female,"PMF, overt fibrotic stage",Positive,Negative,Negative,High
+MFPT_TE_106,43,Female,"PMF, prefibrotic/early stage",Negative,Positive,Negative,Low
+MFPT_TE_107,46,Male,Post ET-MF,Positive,Negative,Negative,Intermediate-2
+MFPT_TE_108,70,Female,Post ET-MF,Positive,Negative,Negative,Intermediate-1

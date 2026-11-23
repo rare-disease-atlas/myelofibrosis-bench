@@ -1,0 +1,59 @@
+{
+  "title": "MyelofibrosisBench-v3.0 (Discovery Edition): A Seven-Suite Translational Benchmark and Blind Experimental Discovery Challenge for Myelofibrosis",
+  "description": "<p><strong>MyelofibrosisBench-v3.0 (Discovery Edition)</strong> expands the 5-suite v2.0 benchmark into <strong>7 deterministic evaluation configs (102 test items + 5 dev exemplars)</strong> plus <strong>4 hidden-key blind experimental Discovery tracks</strong> anchored on Paired Flagships: <strong>Clonal <code>JAK2 V617F+</code> Primary Myelofibrosis</strong> (<code>ORPHA:824</code>) and <strong>Reversible <code>JAK2</code>-Negative Autoimmune Myelofibrosis</strong> (<code>AIMF</code>, <code>ICD-10: D75.89</code>) + dual transfusional/hepcidin iron overload.</p><p>The 7 Hugging Face deterministic suites cover length-hardened 6-choice <code>mcq_50</code> (50 + 5 dev), choice-free <code>mf_adversarial_open</code> (12), dense ~600-word <code>mf_protocol_audit</code> (8 incl. 2 clean controls), <code>mf_raw_bio_compute</code> (10 RCSB PDB &amp; cohort compute tasks), <code>mf_bio_delta_live</code> (8 live CT.gov v2 + PubMed forensics items; blind Frontier 5-suite macro-average = <code>60.0%</code>), <code>mf_agentic_forensics</code> (6 messy multi-file cohort/assay/NGS/PDB tasks; blind Pro <code>0.0%</code>, tool-equipped Lite <code>16.7%</code>, Standard <code>83.3%</code>, Pro <code>100.0%</code>), and <code>mf_frontier_research</code> (8 Horn SO(3) Kabsch PDB alignments + PhD-level biostatistics tasks; blind Pro <code>0.0%</code>, tool-equipped Lite <code>25.0%</code>, Standard/Pro <code>100.0%</code>).</p><p>The <strong>Discovery Edition (<code>artifacts/mf_discovery_v3/</code>)</strong> evaluates true out-of-distribution generalization via a hidden-key Cloudflare Edge Grader (<code>POST /api/grade-discovery</code>) with zero test labels in the public repo: (A) temporal <code>&lt;=2021 -&gt; 2022–2025</code> out-of-series EBI ChEMBL IC50 SAR (<code>jak2_potency</code>, <code>jak2_vs_jak1_selectivity</code>, <code>acvr1_hepcidin_potency</code>; Pro+Python mean Spearman <code>rho = 0.381</code> vs <code>0.772</code> random 5-fold CV) and (B) Dec-2025 NCBI GEO <code>GSE300470</code> human MF PBMC RNA-Seq survival (<code>n=358</code>, <code>108</code> blind test; Pro+Python C-index <code>0.7508</code>, 3-yr AUROC <code>0.8226</code> vs <code>DIPSS</code> <code>0.6529</code>, Lite+Python <code>0.6702</code>, published <code>MPN24</code> <code>0.7644</code>).</p><p>Data licensed under <code>CC-BY-4.0</code>; evaluator and harness code under <code>MIT</code>.</p>",
+  "upload_type": "dataset",
+  "publication_date": "2026-11-22",
+  "version": "3.0.0",
+  "creators": [
+    {
+      "name": "Rare Disease Venture Atlas Consortium"
+    }
+  ],
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "MyelofibrosisBench",
+    "myelofibrosis",
+    "JAK2 V617F",
+    "JH2 pseudokinase",
+    "autoimmune myelofibrosis",
+    "AIMF",
+    "hepcidin",
+    "iron overload",
+    "clinical protocol audit",
+    "structural biology",
+    "Kabsch alignment",
+    "ChEMBL SAR",
+    "GSE300470",
+    "survival analysis",
+    "CTER",
+    "rare disease",
+    "LLM evaluation"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://rare-disease-atlas.github.io/paper/",
+      "relation": "isDocumentedBy",
+      "scheme": "url",
+      "resource_type": "publication-report"
+    },
+    {
+      "identifier": "https://rare-disease-atlas.github.io/benchmarks/leaderboard.html",
+      "relation": "isSupplementTo",
+      "scheme": "url",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench",
+      "relation": "isIdenticalTo",
+      "scheme": "url",
+      "resource_type": "dataset"
+    },
+    {
+      "identifier": "https://github.com/rare-disease-atlas/myelofibrosis-bench",
+      "relation": "isDerivedFrom",
+      "scheme": "url",
+      "resource_type": "software"
+    }
+  ]
+}

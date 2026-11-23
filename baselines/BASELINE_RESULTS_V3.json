@@ -1,0 +1,153 @@
+{
+  "benchmark": "MyelofibrosisBench-v3.0 (Discovery Edition \u2014 Empirical Calibration)",
+  "evaluated_at": "2026-11-22",
+  "new_tracks": {
+    "mf_agentic_forensics": {
+      "tasks": 6,
+      "type": "messy_multi_file_deterministic",
+      "tool_free_pro_pct": 0.0,
+      "tool_lite_pct": 16.7,
+      "tool_std_pct": 83.3,
+      "tool_pro_pct": 100.0
+    },
+    "mf_frontier_research": {
+      "tasks": 8,
+      "type": "real_pdb_kabsch_and_phd_biostats_deterministic",
+      "tool_free_pro_pct": 0.0,
+      "tool_lite_pct": 25.0,
+      "tool_std_pct": 100.0,
+      "tool_pro_pct": 100.0
+    },
+    "mf_geo_survival_holdout": {
+      "source": "NCBI GEO GSE300470 (Dec 2025, n=358 real human MF PBMC RNA-Seq)",
+      "split": {
+        "train_n": 250,
+        "test_n": 108,
+        "test_events": 52,
+        "genes": 1513
+      },
+      "baselines": {
+        "dipss_clinical_only": {
+          "c_index": 0.6529,
+          "auroc_3yr": 0.7143
+        },
+        "flash_lite_python": {
+          "c_index": 0.6702,
+          "auroc_3yr": 0.7248,
+          "brier_3yr": 0.209,
+          "brier_skill": 0.153
+        },
+        "pro_python_5model_ensemble": {
+          "c_index": 0.7508,
+          "auroc_3yr": 0.8226,
+          "brier_3yr": 0.1731,
+          "brier_skill": 0.2984
+        },
+        "published_mpn24_reference": {
+          "c_index": 0.7644,
+          "auroc_3yr": 0.8388
+        }
+      }
+    },
+    "mf_chembl_selectivity_sar": {
+      "source": "Live EBI ChEMBL biochemical IC50 (CHEMBL2971 JAK2, CHEMBL2835 JAK1, CHEMBL5903 ACVR1/ALK2)",
+      "split": "Strict temporal (<=2021 train -> >=2022 blind SMILES test) + out-of-series Tanimoto <= 0.80",
+      "sub_challenges": {
+        "jak2_potency": {
+          "train_n": 1000,
+          "test_n": 100,
+          "test_docs": 56,
+          "dummy_mean": {
+            "spearman_rho": 0.0,
+            "auroc": 0.5,
+            "rmse": 1.1642,
+            "p_at_10": 0.0
+          },
+          "linear_mw_atom": {
+            "spearman_rho": 0.1775,
+            "auroc": 0.5925,
+            "rmse": 1.164,
+            "p_at_10": 0.5
+          },
+          "flash_lite_python": {
+            "spearman_rho": 0.3934,
+            "auroc": 0.7413,
+            "rmse": 1.0534,
+            "p_at_10": 0.5
+          },
+          "pro_python_krr_icm": {
+            "spearman_rho": 0.5193,
+            "auroc": 0.7881,
+            "rmse": 0.9811,
+            "p_at_10": 0.4
+          }
+        },
+        "jak2_vs_jak1_selectivity": {
+          "train_n": 741,
+          "test_n": 100,
+          "test_docs": 39,
+          "dummy_mean": {
+            "spearman_rho": 0.0,
+            "auroc": 0.5,
+            "rmse": 0.8859,
+            "p_at_10": 0.0
+          },
+          "linear_mw_atom": {
+            "spearman_rho": 0.1868,
+            "auroc": 0.603,
+            "rmse": 0.8994,
+            "p_at_10": 0.3
+          },
+          "flash_lite_python": {
+            "spearman_rho": 0.2614,
+            "auroc": 0.5778,
+            "rmse": 0.8774,
+            "p_at_10": 0.1
+          },
+          "pro_python_krr_icm": {
+            "spearman_rho": 0.429,
+            "auroc": 0.7188,
+            "rmse": 0.8133,
+            "p_at_10": 0.4
+          }
+        },
+        "acvr1_hepcidin_potency": {
+          "train_n": 400,
+          "test_n": 80,
+          "test_docs": 15,
+          "dummy_mean": {
+            "spearman_rho": 0.0,
+            "auroc": 0.5,
+            "rmse": 0.8273,
+            "p_at_10": 0.3
+          },
+          "linear_mw_atom": {
+            "spearman_rho": 0.3319,
+            "auroc": 0.6785,
+            "rmse": 0.8362,
+            "p_at_10": 0.8
+          },
+          "flash_lite_python": {
+            "spearman_rho": -0.0049,
+            "auroc": 0.4841,
+            "rmse": 0.89,
+            "p_at_10": 0.4
+          },
+          "pro_python_krr_icm": {
+            "spearman_rho": 0.1959,
+            "auroc": 0.5979,
+            "rmse": 0.8558,
+            "p_at_10": 0.6
+          }
+        }
+      },
+      "mean_spearman_rho": {
+        "dummy_mean": 0.0,
+        "linear_mw_atom": 0.232,
+        "flash_lite_python": 0.216,
+        "pro_python_krr_icm": 0.381,
+        "pro_random_5fold_cv_for_contrast": 0.772
+      }
+    }
+  }
+}
