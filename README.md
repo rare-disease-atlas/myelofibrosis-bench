@@ -13,8 +13,13 @@ task_categories:
 tags:
   - benchmark
   - evaluation
+  - llm-evaluation
+  - agent-benchmark
+  - biomedical
   - medical
   - biology
+  - translational-medicine
+  - rare-disease
   - hematology
   - myelofibrosis
   - autoimmune-myelofibrosis
@@ -61,18 +66,28 @@ configs:
 
 # MyelofibrosisBench v3.0 (Discovery Edition) — From Static Saturation to Unsaturable Real-Experimental Discovery
 
+[![Live Preprint](https://img.shields.io/badge/Preprint-Read%20Online-1d4ed8)](https://atlas.rare-disease-atlas.workers.dev/paper/)
+[![Live Leaderboard & Grader](https://img.shields.io/badge/Live%20Hub-Leaderboard%20%26%20Grader-0f766e)](https://atlas.rare-disease-atlas.workers.dev/benchmarks/leaderboard.html)
+[![Live HF MCP Space](https://img.shields.io/badge/HF%20Space-Live%20MCP%20Playground-7c3aed?logo=huggingface)](https://huggingface.co/spaces/rare-disease-atlas/orphan-disease-venture-scout)
+[![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-MyelofibrosisBench-ffd21e?logo=huggingface)](https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench)
+[![Data License: CC BY 4.0](https://img.shields.io/badge/Data%20License-CC%20BY%204.0-lightgrey.svg)](LICENSE)
+[![Code License: MIT](https://img.shields.io/badge/Code%20License-MIT-blue.svg)](LICENSE)
+
 ![MyelofibrosisBench-v3.0 Discovery Edition Empirical Results](assets/myelofibrosis_bench_v3_discovery.png)
 
 ![MyelofibrosisBench-v2.0 Five-Suite Empirical Chasm](assets/myelofibrosis_bench_v2_chasm.png)
 
-**MyelofibrosisBench v3.0 (Discovery Edition)** expands the 5-suite `v2.0` benchmark (`88` test + `5` dev) into **7 deterministic Hugging Face configs (`102` test + `5` dev items)** plus **4 hidden-key blind experimental Discovery tracks** (`artifacts/mf_discovery_v3/`), anchored on the **Paired Myelofibrosis Flagships** of the [Rare Disease Venture Atlas](https://rare-disease-atlas.github.io/rare-disease-venture-atlas/): **Clonal `JAK2 V617F+` Primary Myelofibrosis (`ORPHA:824`)** and **Reversible `JAK2`-Negative Autoimmune Myelofibrosis (`AIMF`, `ICD-10: D75.89`) + Dual Iron/Hepcidin Overload**, alongside comparative hematology mimics (`VEXAS` `ORPHA:597743`, `iMCD-TAFRO` `ORPHA:93685`, `Systemic Mastocytosis` `ORPHA:2467`, and `Telomere Biology Disorders` `ORPHA:1775`).
+**MyelofibrosisBench v3.0 (Discovery Edition)** expands the 5-suite `v2.0` benchmark (`88` test + `5` dev) into **7 deterministic Hugging Face configs (`102` test + `5` dev items)** plus **4 hidden-key blind experimental Discovery tracks** (`artifacts/mf_discovery_v3/`), anchored on the **Paired Myelofibrosis Flagships** of the [Rare Disease Venture Atlas](https://atlas.rare-disease-atlas.workers.dev/): **Clonal `JAK2 V617F+` Primary Myelofibrosis (`ORPHA:824`)** and **Reversible `JAK2`-Negative Autoimmune Myelofibrosis (`AIMF`, `ICD-10: D75.89`) + Dual Iron/Hepcidin Overload**, alongside comparative hematology mimics (`VEXAS` `ORPHA:597743`, `iMCD-TAFRO` `ORPHA:93685`, `Systemic Mastocytosis` `ORPHA:2467`, and `Telomere Biology Disorders` `ORPHA:1775`).
 
+- **Live Hosted Preprint**: <https://atlas.rare-disease-atlas.workers.dev/paper/>
+- **Interactive Leaderboard & Live Grader**: <https://atlas.rare-disease-atlas.workers.dev/benchmarks/leaderboard.html>
+- **Live HF Interactive MCP & Benchmark Space**: [`rare-disease-atlas/orphan-disease-venture-scout`](https://huggingface.co/spaces/rare-disease-atlas/orphan-disease-venture-scout)
 - **Hugging Face Dataset (7 Configs + Discovery Artifacts)**: [`rare-disease-atlas/MyelofibrosisBench`](https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench)
-- **GitHub Repository**: [`rare-disease-atlas/myelofibrosis-bench`](https://github.com/rare-disease-atlas/myelofibrosis-bench)
-- **Interactive Leaderboard & Live Grader**: [`rare-disease-atlas.github.io/benchmarks/leaderboard.html`](https://rare-disease-atlas.github.io/benchmarks/leaderboard.html)
+- **Companion HF Benchmarks & Atlas**: [`rare-disease-atlas/RareTxBench`](https://huggingface.co/datasets/rare-disease-atlas/RareTxBench) *(Cross-Orphan `v2.0` — 152 test + 10 dev)* · [`rare-disease-atlas/rare-disease-venture-atlas`](https://huggingface.co/datasets/rare-disease-atlas/rare-disease-venture-atlas) *(Parquet molecular & clinical atlas + Remote MCP)*
 - **Hosted Deterministic Grader API**: `POST https://api.rare-disease-atlas.workers.dev/api/grade-benchmark`
 - **Hosted Hidden-Key Discovery v3.0 Grader API**: `POST https://api.rare-disease-atlas.workers.dev/api/grade-discovery`
 - **Public Leaderboard JSON**: `GET https://api.rare-disease-atlas.workers.dev/api/leaderboard.json`
+- **Community Leaderboard Submissions**: [Hugging Face Discussions](https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench/discussions)
 - **License**: `CC-BY-4.0` (data) / `MIT` (evaluator & harness code)
 
 ---
@@ -212,9 +227,13 @@ PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --frontier-research  --predi
 
 ### 4. Run Any LLM / Local Model (`run_eval.py`) & Third-Party Harnesses
 ```bash
+# Standalone zero-clone download directly from Hugging Face Hub:
+curl -fsSLO https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench/resolve/main/run_eval.py
+
 OPENAI_API_KEY=... python3 run_eval.py --provider openai --model gpt-4o --suite mf_adversarial_open --submit
 ANTHROPIC_API_KEY=... python3 run_eval.py --provider anthropic --model claude-sonnet-4-5 --suite mf_protocol_audit --submit
 GEMINI_API_KEY=... python3 run_eval.py --provider gemini --model gemini-2.5-pro --suite mf_bio_delta_live --submit
+OPENROUTER_API_KEY=... python3 run_eval.py --provider openrouter --model deepseek/deepseek-r1 --suite mf_adversarial_open --submit
 python3 run_eval.py --provider ollama --model qwen2.5:32b --suite mcq_50 --submit
 
 lm_eval --model hf --model_args pretrained=meta-llama/Llama-3.1-8B-Instruct --include_path harness/lm_eval --tasks myelofibrosis_bench --num_fewshot 5

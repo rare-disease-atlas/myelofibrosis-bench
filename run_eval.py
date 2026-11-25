@@ -32,9 +32,10 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-RUNNER_VERSION = "2.0.0"
+RUNNER_VERSION = "3.0.0"
 USER_AGENT = f"MyelofibrosisBench-Runner/{RUNNER_VERSION}"
 GRADE_API_URL = "https://api.rare-disease-atlas.workers.dev/api/grade-benchmark"
+REMOTE_SUITE_URL = "https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench/resolve/main/data/{filename}"
 
 SUITE_SPECS: dict[str, dict[str, str]] = {
     "mcq_50": {
@@ -78,9 +79,17 @@ def load_suite_items(suite: str) -> list[dict[str, Any]]:
     spec = SUITE_SPECS[suite]
     here = Path(__file__).resolve().parent
     local = here / "data" / spec["filename"]
-    if not local.exists():
-        raise FileNotFoundError(f"Missing suite file: {local}")
-    return [json.loads(line) for line in local.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if local.exists():
+        raw = local.read_text(encoding="utf-8")
+    else:
+        url = REMOTE_SUITE_URL.format(filename=spec["filename"])
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                raw = resp.read().decode("utf-8")
+        except Exception as exc:
+            raise FileNotFoundError(f"Missing local suite file {local} and failed HF fetch {url}: {exc}") from exc
+    return [json.loads(line) for line in raw.splitlines() if line.strip()]
 
 
 def build_prompt(item: dict[str, Any], mode: str) -> tuple[str, str]:
