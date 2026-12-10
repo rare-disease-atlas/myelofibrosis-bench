@@ -1,6 +1,6 @@
 {
-  "benchmark": "MyelofibrosisBench-v3.0 (Discovery Edition \u2014 Empirical Calibration)",
-  "evaluated_at": "2026-11-22",
+  "benchmark": "MyelofibrosisBench-v3.1 (Discovery Edition — Empirical Calibration)",
+  "evaluated_at": "2026-12-10",
   "new_tracks": {
     "mf_agentic_forensics": {
       "tasks": 6,
@@ -49,8 +49,37 @@
         }
       }
     },
+    "mf_cross_cohort_progression": {
+      "version": "v3.1",
+      "source": "Cross-cohort / cross-platform / cross-compartment: GSE277354 Munich BM RNA-Seq (n=181) -> GSE54644 MSKCC/Dana-Farber PB Microarray (n=104)",
+      "split": {
+        "train_n": 181,
+        "test_n": 104,
+        "genes": 1238,
+        "shortcut_audit_auroc": 0.4658
+      },
+      "baselines": {
+        "dummy": {
+          "auroc": 0.5
+        },
+        "flash_lite_python": {
+          "auroc": 0.7216,
+          "auprc": 0.4152
+        },
+        "l2_logistic": {
+          "auroc": 0.7506,
+          "auprc": 0.4859
+        },
+        "pro_python": {
+          "auroc": 0.8068,
+          "auprc": 0.5845,
+          "brier": 0.1176,
+          "mcc": 0.3767
+        }
+      }
+    },
     "mf_chembl_selectivity_sar": {
-      "source": "Live EBI ChEMBL biochemical IC50 (CHEMBL2971 JAK2, CHEMBL2835 JAK1, CHEMBL5903 ACVR1/ALK2)",
+      "source": "Live EBI ChEMBL biochemical IC50 (CHEMBL2971 JAK2, CHEMBL2835 JAK1, CHEMBL5903 ACVR1/ALK2, CHEMBL2148 JAK3, CHEMBL1163125 BRD4)",
       "split": "Strict temporal (<=2021 train -> >=2022 blind SMILES test) + out-of-series Tanimoto <= 0.80",
       "sub_challenges": {
         "jak2_potency": {
@@ -139,14 +168,66 @@
             "rmse": 0.8558,
             "p_at_10": 0.6
           }
+        },
+        "jak2_vs_jak3_selectivity": {
+          "version": "v3.1",
+          "train_n": 1000,
+          "test_n": 100,
+          "test_docs": 24,
+          "max_ecfp4_tanimoto": 0.7671,
+          "dummy_mean": {
+            "spearman_rho": 0.0
+          },
+          "linear_mw_atom": {
+            "spearman_rho": 0.5488
+          },
+          "flash_lite_python": {
+            "spearman_rho": 0.6891,
+            "auroc": 0.8055
+          },
+          "pro_python_krr_icm": {
+            "spearman_rho": 0.7274,
+            "auroc": 0.8077,
+            "rmse": 0.6795,
+            "p_at_10": 0.8
+          }
+        },
+        "brd4_mf_fibrosis_potency": {
+          "version": "v3.1",
+          "train_n": 1000,
+          "test_n": 100,
+          "test_docs": 85,
+          "max_ecfp4_tanimoto": 0.7957,
+          "dummy_mean": {
+            "spearman_rho": 0.0
+          },
+          "linear_mw_atom": {
+            "spearman_rho": 0.2798
+          },
+          "flash_lite_python": {
+            "spearman_rho": 0.3802,
+            "auroc": 0.6795
+          },
+          "pro_python_krr_icm": {
+            "spearman_rho": 0.4665,
+            "auroc": 0.7066,
+            "rmse": 0.9126,
+            "p_at_10": 0.8
+          }
         }
       },
-      "mean_spearman_rho": {
+      "mean_spearman_rho_3track_v30": {
         "dummy_mean": 0.0,
-        "linear_mw_atom": 0.232,
-        "flash_lite_python": 0.216,
-        "pro_python_krr_icm": 0.381,
+        "linear_mw_atom": 0.2321,
+        "flash_lite_python": 0.2166,
+        "pro_python_krr_icm": 0.3814,
         "pro_random_5fold_cv_for_contrast": 0.772
+      },
+      "mean_spearman_rho_5track_v31": {
+        "dummy_mean": 0.0,
+        "linear_mw_atom": 0.305,
+        "flash_lite_python": 0.3438,
+        "pro_python_krr_icm": 0.4676
       }
     }
   }

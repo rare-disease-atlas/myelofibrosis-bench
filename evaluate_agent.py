@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-MyelofibrosisBench-v3.0 Deterministic Evaluator (`evaluate_agent.py`)
+MyelofibrosisBench-v3.1 Deterministic Evaluator (`evaluate_agent.py`)
 =====================================================================
 100% Python standard-library evaluation harness for biomedical, clinical-trial,
-structural-pharmacology, and discovery AI agents on MyelofibrosisBench-v3.0:
+structural-pharmacology, and discovery AI agents on MyelofibrosisBench-v3.1:
   - 102 test items + 5 few-shot dev exemplars across 7 Hugging Face configs:
     1. `default` (`mcq_50`): 50 hardened 6-choice (A-F) items + 5 dev exemplars
     2. `mf_adversarial_open`: 12 choice-free clinical/USPI/scoring/regulatory tasks
@@ -12,13 +12,17 @@ structural-pharmacology, and discovery AI agents on MyelofibrosisBench-v3.0:
     5. `mf_bio_delta_live`: 8 live late-2026 ClinicalTrials.gov v2 & PubMed temporal items
     6. `mf_agentic_forensics`: 6 messy multi-file cohort/assay/NGS/PDB forensic tasks
     7. `mf_frontier_research`: 8 real PDB Kabsch SO(3) + PhD-level biostatistics tasks
-  - Hidden-Key Discovery v3.0 Tracks (`artifacts/mf_discovery_v3/`):
-    - ChEMBL 2022-2025 Out-of-Series SAR (`jak2_potency`, `jak2_vs_jak1_selectivity`, `acvr1_hepcidin_potency`)
-    - Dec-2025 NCBI GEO `GSE300470` PBMC RNA-Seq Survival (`geo_survival_holdout`)
+  - Hidden-Key Discovery v3.1 Tracks (`artifacts/mf_discovery_v3/` — 7 tracks):
+    - 5 ChEMBL 2022-2025 Out-of-Series SAR tracks:
+      `jak2_potency`, `jak2_vs_jak1_selectivity`, `acvr1_hepcidin_potency`,
+      `jak2_vs_jak3_selectivity` (v3.1), `brd4_mf_fibrosis_potency` (v3.1)
+    - 2 Human GEO Transcriptomics tracks:
+      `geo_survival_holdout` (GSE300470 PBMC RNA-Seq OS),
+      `mf_cross_cohort_progression` (v3.1: GSE277354 BM RNA-Seq -> GSE54644 PB Microarray)
 
 Usage:
   # Validate all 7 deterministic suites (102 test + 5 dev), schemas, compound tolerances,
-  # zero-PII, and blind Discovery v3.0 zero-leakage checks:
+  # zero-PII, and blind Discovery v3.1 zero-leakage checks across all 7 tracks:
   PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --self-test
 
   # Score default 6-choice mcq_50 predictions locally:
@@ -37,9 +41,9 @@ Usage:
   PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py \
       --predictions preds.jsonl --grade-via-api --model-name "my-agent-v1"
 
-  # Grade a blind Discovery v3.0 CSV against hidden ground truth on the Edge Grader:
+  # Grade a blind Discovery v3.1 CSV against hidden ground truth on the Edge Grader:
   PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --grade-discovery \
-      --challenge geo_survival_holdout --predictions preds.csv \
+      --challenge mf_cross_cohort_progression --predictions preds.csv \
       --model-name "my-agent-v1" --submit-anonymous-score
 """
 
@@ -59,7 +63,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-BENCHMARK_VERSION = "MyelofibrosisBench-v3.0"
+BENCHMARK_VERSION = "MyelofibrosisBench-v3.1"
 EXPECTED_TEST_COUNT = 50
 EXPECTED_PER_CATEGORY_TEST = 10
 EXPECTED_DEV_COUNT = 5
@@ -73,13 +77,16 @@ DISCOVERY_CHALLENGES = (
     "jak2_potency",
     "jak2_vs_jak1_selectivity",
     "acvr1_hepcidin_potency",
+    "jak2_vs_jak3_selectivity",
+    "brd4_mf_fibrosis_potency",
     "geo_survival_holdout",
+    "mf_cross_cohort_progression",
 )
 DISCOVERY_CHALLENGE_SPECS: dict[str, dict[str, Any]] = {
     "jak2_potency": {
         "id_col": "compound_id",
         "value_cols": ("pred_pchembl_jak2",),
-        "aliases": {"pred_pchembl_jak2": ("prediction", "pred", "pchembl_jak2")},
+        "aliases": {"pred_pchembl_jak2": ("prediction", "pred", "pchembl_jak2", "y_pred", "score")},
         "expected_rows": 100,
     },
     "jak2_vs_jak1_selectivity": {
@@ -91,6 +98,9 @@ DISCOVERY_CHALLENGE_SPECS: dict[str, dict[str, Any]] = {
                 "pred",
                 "delta_pic50",
                 "delta_pic50_jak2_minus_jak1",
+                "pred_delta_pic50_jak2_minus_jak1",
+                "y_pred",
+                "score",
             )
         },
         "expected_rows": 100,
@@ -98,14 +108,45 @@ DISCOVERY_CHALLENGE_SPECS: dict[str, dict[str, Any]] = {
     "acvr1_hepcidin_potency": {
         "id_col": "compound_id",
         "value_cols": ("pred_pchembl_acvr1",),
-        "aliases": {"pred_pchembl_acvr1": ("prediction", "pred", "pchembl_acvr1")},
+        "aliases": {"pred_pchembl_acvr1": ("prediction", "pred", "pchembl_acvr1", "y_pred", "score")},
         "expected_rows": 80,
+    },
+    "jak2_vs_jak3_selectivity": {
+        "id_col": "compound_id",
+        "value_cols": ("pred_delta_pic50_jak2_jak3",),
+        "aliases": {
+            "pred_delta_pic50_jak2_jak3": (
+                "prediction",
+                "pred",
+                "pred_delta_pic50",
+                "delta_pic50",
+                "delta_pic50_jak2_minus_jak3",
+                "pred_delta_pic50_jak2_minus_jak3",
+                "y_pred",
+                "score",
+            )
+        },
+        "expected_rows": 100,
+    },
+    "brd4_mf_fibrosis_potency": {
+        "id_col": "compound_id",
+        "value_cols": ("pred_pchembl_brd4",),
+        "aliases": {"pred_pchembl_brd4": ("prediction", "pred", "pchembl_brd4", "y_pred", "score")},
+        "expected_rows": 100,
     },
     "geo_survival_holdout": {
         "id_col": "patient_id",
         "value_cols": ("risk_score", "prob_death_3yr"),
         "aliases": {},
+        "prob_cols": ("prob_death_3yr",),
         "expected_rows": 108,
+    },
+    "mf_cross_cohort_progression": {
+        "id_col": "sample_id",
+        "value_cols": ("prob_mf",),
+        "aliases": {"prob_mf": ("prediction", "pred", "prob", "probability", "prob_progression", "y_pred", "score")},
+        "prob_cols": ("prob_mf",),
+        "expected_rows": 104,
     },
 }
 
@@ -791,9 +832,10 @@ def parse_discovery_csv_text(csv_text: str, challenge: str) -> list[dict[str, An
                 ) from exc
             if not math.isfinite(num):
                 raise ValueError(f"CSV line {row_num} ({rid}): non-finite '{vcol}' value {raw_val!r}")
-            if vcol == "prob_death_3yr" and not (0.0 <= num <= 1.0):
+            prob_cols = spec.get("prob_cols", ())
+            if vcol in prob_cols and not (0.0 <= num <= 1.0):
                 raise ValueError(
-                    f"CSV line {row_num} ({rid}): 'prob_death_3yr'={num} must be in [0.0, 1.0]"
+                    f"CSV line {row_num} ({rid}): '{vcol}'={num} must be in [0.0, 1.0]"
                 )
             rec[vcol] = num
         records.append(rec)
@@ -877,7 +919,7 @@ def print_summary(report: dict[str, Any]) -> None:
 
 
 def _validate_discovery_artifacts(repo_root: Path, discovery_dir: Path) -> list[str]:
-    """Verify presence, blind schemas, zero leakage, and zero PII for Discovery v3.0."""
+    """Verify presence, blind schemas, zero leakage, and zero PII for Discovery v3.1 (7 tracks)."""
     # 1. Confirm ZERO hidden test keys or Python bytecode anywhere in repo
     for fpath in repo_root.rglob("*"):
         if ".git" in fpath.parts:
@@ -887,12 +929,18 @@ def _validate_discovery_artifacts(repo_root: Path, discovery_dir: Path) -> list[
             "__pycache__" in fpath.parts
             or fpath.suffix == ".pyc"
             or name.endswith("_test_labels.csv")
-            or name in ("score_chembl_sar.py", "score_geo_survival.py")
+            or name in (
+                "score_chembl_sar.py",
+                "score_geo_survival.py",
+                "score_geo_progression.py",
+                "score_discovery_v31.py",
+            )
         ):
             raise AssertionError(f"Forbidden test-key or bytecode artifact detected: {fpath}")
 
     chembl_dir = discovery_dir / "chembl_sar"
     geo_dir = discovery_dir / "geo_survival"
+    prog_dir = discovery_dir / "geo_progression"
 
     chembl_specs = (
         ("jak2_train.csv", "jak2_test_blind.csv", 1000, 100, {"pchembl_jak2", "doc_year"}),
@@ -904,18 +952,31 @@ def _validate_discovery_artifacts(repo_root: Path, discovery_dir: Path) -> list[
             {"pchembl_jak2", "pchembl_jak1", "delta_pic50_jak2_minus_jak1", "doc_year"},
         ),
         ("acvr1_train.csv", "acvr1_test_blind.csv", 400, 80, {"pchembl_acvr1", "doc_year"}),
+        (
+            "jak2_jak3_train.csv",
+            "jak2_jak3_test_blind.csv",
+            1000,
+            100,
+            {"pchembl_jak2", "pchembl_jak3", "delta_pic50_jak2_minus_jak3", "doc_year"},
+        ),
+        ("brd4_train.csv", "brd4_test_blind.csv", 1000, 100, {"pchembl_brd4", "doc_year"}),
     )
     forbidden_blind_cols = {
         "pchembl",
         "pchembl_jak2",
         "pchembl_jak1",
+        "pchembl_jak3",
         "pchembl_acvr1",
+        "pchembl_brd4",
         "delta_pic50_jak2_minus_jak1",
+        "delta_pic50_jak2_minus_jak3",
         "doc_year",
         "os_time_days",
         "os_event",
         "transform_event",
         "transform_time_days",
+        "mf_progression",
+        "mpn_subtype",
     }
 
     summary: list[str] = []
@@ -987,6 +1048,37 @@ def _validate_discovery_artifacts(repo_root: Path, discovery_dir: Path) -> list[
         assert header[1:] == expected_pids, f"{expr_p.name} sample IDs mismatch clinical CSV"
         assert gene_count == 1513, f"{expr_p.name}: expected 1513 genes, got {gene_count}"
 
+    # 3. Verify GEO Cross-Cohort Progression files (v3.1: GSE277354 -> GSE54644)
+    prog_readme_p = prog_dir / "README.md"
+    prog_tr_expr_p = prog_dir / "train_expression.csv"
+    prog_tr_lbl_p = prog_dir / "train_labels.csv"
+    prog_te_expr_p = prog_dir / "test_expression_blind.csv"
+    for p in (prog_readme_p, prog_tr_expr_p, prog_tr_lbl_p, prog_te_expr_p):
+        assert p.exists() and p.stat().st_size > 0, f"Missing or empty GEO progression file: {p}"
+
+    with prog_tr_lbl_p.open("r", encoding="utf-8") as fh:
+        prog_lbl_reader = csv.DictReader(fh)
+        prog_lbl_cols = set(prog_lbl_reader.fieldnames or [])
+        prog_lbl_rows = list(prog_lbl_reader)
+    assert {"sample_id", "mf_progression", "mpn_subtype"}.issubset(prog_lbl_cols)
+    assert len(prog_lbl_rows) == 181, f"train_labels.csv expected 181, got {len(prog_lbl_rows)}"
+
+    with prog_tr_expr_p.open("r", encoding="utf-8") as fh:
+        tr_hdr = fh.readline().rstrip("\r\n").split(",")
+        tr_ids_prog = [ln.split(",", 1)[0] for ln in fh if ln.strip()]
+    with prog_te_expr_p.open("r", encoding="utf-8") as fh:
+        te_hdr = fh.readline().rstrip("\r\n").split(",")
+        te_ids_prog = [ln.split(",", 1)[0] for ln in fh if ln.strip()]
+
+    assert tr_hdr[0] == "sample_id" and te_hdr[0] == "sample_id", "geo_progression bad header"
+    assert tr_hdr == te_hdr, "geo_progression train/test gene columns mismatch"
+    assert len(tr_hdr) - 1 == 1238, f"geo_progression expected 1238 genes, got {len(tr_hdr) - 1}"
+    assert not (set(te_hdr) & forbidden_blind_cols), "Label leaked in test_expression_blind.csv"
+    assert len(tr_ids_prog) == 181, f"train_expression.csv expected 181 rows, got {len(tr_ids_prog)}"
+    assert len(te_ids_prog) == 104, f"test_expression_blind.csv expected 104 rows, got {len(te_ids_prog)}"
+    assert tr_ids_prog == [r["sample_id"] for r in prog_lbl_rows], "geo_progression train IDs mismatch"
+    assert not (set(tr_ids_prog) & set(te_ids_prog)), "Train/test sample_id overlap in geo_progression"
+
     # Zero-PII check on discovery text/csv/md files
     for fpath in sorted(discovery_dir.rglob("*")):
         if fpath.is_file() and fpath.suffix in (".csv", ".md"):
@@ -995,18 +1087,22 @@ def _validate_discovery_artifacts(repo_root: Path, discovery_dir: Path) -> list[
                 f"PII or local path detected in {fpath}"
             )
 
-    # Verify discovery CSV parser across all 4 challenges
+    # Verify discovery CSV parser across all 7 challenges
     dummy_csvs = {
         "jak2_potency": "compound_id,pred_pchembl_jak2\nJAK2_TEST_001,6.50\nJAK2_TEST_002,7.10\n",
         "jak2_vs_jak1_selectivity": "compound_id,pred_delta_pic50\nSEL_TEST_001,0.38\nSEL_TEST_002,-0.13\n",
         "acvr1_hepcidin_potency": "compound_id,pred_pchembl_acvr1\nACVR1_TEST_001,7.15\nACVR1_TEST_002,6.75\n",
+        "jak2_vs_jak3_selectivity": "compound_id,pred_delta_pic50_jak2_jak3\nJ2J3_TEST_001,0.41\nJ2J3_TEST_002,-0.22\n",
+        "brd4_mf_fibrosis_potency": "compound_id,pred_pchembl_brd4\nBRD4_TEST_001,6.85\nBRD4_TEST_002,7.42\n",
         "geo_survival_holdout": "patient_id,risk_score,prob_death_3yr\nMFPT_TE_001,0.42,0.38\nMFPT_TE_002,0.91,0.67\n",
+        "mf_cross_cohort_progression": "sample_id,prob_mf\nMFPROG_TE_001,0.1842\nMFPROG_TE_002,0.7315\n",
     }
     for ch, csv_txt in dummy_csvs.items():
         parsed = parse_discovery_csv_text(csv_txt, ch)
         assert len(parsed) == 2, f"Discovery CSV parse failed for {ch}"
 
     summary.append("geo_test_clinical_blind=108(1513genes)")
+    summary.append("geo_progression_test_blind=104(1238genes)")
     return summary
 
 
