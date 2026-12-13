@@ -1,0 +1,14 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Live Leaderboard & Interactive Grader
+    url: https://atlas.rare-disease-atlas.workers.dev/benchmarks/leaderboard.html
+    about: Inspect verified deterministic & hidden-key Discovery v3.1 scores or grade predictions in-browser.
+  - name: Technical Report Preprint (RDVA-TR-2026-02)
+    url: https://atlas.rare-disease-atlas.workers.dev/paper/
+    about: Read the full methodology, empirical chasms, and 9-track Discovery v3.1 technical report.
+  - name: Hugging Face Dataset & Discussions
+    url: https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench/discussions
+    about: Download all 7 HF configs and discuss evaluations with the Hugging Face community.
+  - name: Live HF MCP Playground Space
+    url: https://huggingface.co/spaces/rare-disease-atlas/orphan-disease-venture-scout
+    about: Test live rare-disease translational tools and benchmarks interactively.

@@ -1,0 +1,77 @@
+name: Report Clinical Trial / PubMed Bio-Delta Signal
+description: Flag a new ClinicalTrials.gov v2 status change, PubMed publication, FDA/EMA action, or dataset update relevant to MyelofibrosisBench (`mf_bio_delta_live`).
+title: "[Bio-Delta Signal] <NCT / PMID / Drug> — <Short Summary>"
+labels: ["bio-delta", "clinical-update"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Help keep **MyelofibrosisBench** (`mf_bio_delta_live` and Myelofibrosis / AIMF translational cohorts) temporally current and verifiable!
+        All signals must be anchored to public registry or literature identifiers (`NCT`, `PMID`, `FDA`/`EMA`, `ChEMBL`, `GEO`, `PDB`) and contain **zero patient PHI/PII**.
+
+  - type: dropdown
+    id: signal_source
+    attributes:
+      label: Primary Evidence Source
+      options:
+        - "ClinicalTrials.gov v2 (status, enrollment, primary completion, or results update)"
+        - "PubMed / Peer-Reviewed Publication (PMID / DOI)"
+        - "FDA / EMA Regulatory Action (approval, CRL, USPI label update, ODD, IRA MFP)"
+        - "Molecular / Experimental Dataset (ChEMBL, GEO, RCSB PDB, ClinVar)"
+        - "Existing mf_bio_delta_live Item Drift / Correction"
+    validations:
+      required: true
+
+  - type: input
+    id: public_identifiers
+    attributes:
+      label: Public Registry / Literature Identifiers
+      description: Provide verifiable identifiers (`NCT########`, `PMID:########`, `GSE######`, `PDB`, `CHEMBL`, or official FDA/EMA URL).
+      placeholder: "e.g., NCT04603495, PMID:39116296, GSE300470"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: disease_scope
+    attributes:
+      label: Disease / Cohort Scope
+      options:
+        - "Clonal JAK2 V617F+ Primary Myelofibrosis (ORPHA:824)"
+        - "CALR / MPL / Triple-Negative Myelofibrosis"
+        - "Reversible Autoimmune Myelofibrosis (AIMF) & Iron/Hepcidin Axis"
+        - "Hematology Mimics (VEXAS, iMCD-TAFRO, Systemic Mastocytosis, TBD)"
+        - "Multiple Cohorts / Cross-Benchmark"
+    validations:
+      required: true
+
+  - type: textarea
+    id: delta_summary
+    attributes:
+      label: Summary of Clinical or Scientific Delta
+      description: Describe the concrete factual update (previous state vs. new state, date observed, and translational implication).
+      placeholder: |
+        - Observed date (YYYY-MM-DD):
+        - Previous state / affected item ID (if any):
+        - New verified finding or trial milestone:
+        - Translational / safety impact:
+    validations:
+      required: true
+
+  - type: textarea
+    id: suggested_item_update
+    attributes:
+      label: Suggested Benchmark Update or New Bio-Delta Question (Optional)
+      description: Optionally propose how `mf_bio_delta_live` or the ground-truth verifier should incorporate this update.
+      placeholder: "e.g., Update expected status for item MF-BD-03 or add new Phase 3 readout question..."
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: verification_checks
+    attributes:
+      label: Verification & Safety Checklist
+      options:
+        - label: This report relies exclusively on public, verifiable biomedical records and contains zero patient PHI/PII.
+          required: true
+        - label: I have verified the cited `NCT`, `PMID`, or regulatory identifier directly at its primary source.
+          required: true

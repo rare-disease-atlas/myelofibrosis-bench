@@ -1,13 +1,28 @@
 cff-version: 1.2.0
-message: "If you use MyelofibrosisBench in your research, evaluations, or agent benchmarks, please cite it as below."
-title: "MyelofibrosisBench v3.0 (Discovery Edition): A Seven-Suite Translational Benchmark and Blind Experimental Discovery Challenge for Myelofibrosis"
-version: "3.0.0"
-date-released: "2026-11-22"
-license: "CC-BY-4.0"
+type: dataset
+message: "If you use MyelofibrosisBench v3.1 in your research, model evaluations, or biomedical agent benchmarks, please cite it using the metadata below."
+title: "MyelofibrosisBench v3.1 (Discovery Edition): Seven Deterministic Translational Suites and Seven Hidden-Key Real-Experimental Discovery Tracks for Myelofibrosis"
+version: "3.1.0"
+date-released: "2026-12-12"
+license:
+  - CC-BY-4.0
+  - MIT
 repository-code: "https://github.com/rare-disease-atlas/myelofibrosis-bench"
 url: "https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench"
+abstract: "MyelofibrosisBench v3.1 (Discovery Edition) combines 7 deterministic translational and computational evaluation suites (102 test + 5 dev items) with 7 hidden-key blind real-experimental Discovery tracks (5 out-of-series EBI ChEMBL 2022-2025 SAR tracks across JAK2, JAK1, ACVR1/ALK2, JAK3, and BRD4 plus 2 human GEO transcriptomics cohorts), anchored on Clonal JAK2 V617F+ Primary Myelofibrosis (ORPHA:824) and Reversible Autoimmune Myelofibrosis (AIMF). Data are released under CC-BY-4.0 and evaluation code/harnesses under MIT."
 authors:
-  - name: "Rare Disease Venture Atlas Contributors"
+  - name: "Rare Disease Venture Atlas Consortium"
+    website: "https://atlas.rare-disease-atlas.workers.dev/"
+identifiers:
+  - type: other
+    value: "RDVA-TR-2026-02"
+    description: "Rare Disease Venture Atlas Technical Report identifier"
+  - type: url
+    value: "https://atlas.rare-disease-atlas.workers.dev/paper/"
+    description: "Hosted technical report preprint (RDVA-TR-2026-02)"
+  - type: url
+    value: "https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench"
+    description: "Hugging Face dataset mirror (7 deterministic configs + 7 blind Discovery tracks)"
 keywords:
   - myelofibrosis
   - autoimmune-myelofibrosis
@@ -16,10 +31,26 @@ keywords:
   - rare-disease
   - orphan-drug
   - llm-evaluation
+  - agentic-benchmark
   - biomedical-benchmark
   - clinical-protocol-audit
   - structural-biology
-  - kabsch-alignment
   - chembl-sar
   - rna-seq
   - survival-analysis
+  - RDVA-TR-2026-02
+preferred-citation:
+  type: report
+  title: "Beyond Static Medical MCQs: RDVA-TR-2026-02 (v3.1 Discovery-10 Real-Experimental Expansion)"
+  authors:
+    - name: "Rare Disease Venture Atlas Consortium"
+      website: "https://atlas.rare-disease-atlas.workers.dev/"
+  institution:
+    name: "Rare Disease Venture Atlas Consortium"
+    website: "https://atlas.rare-disease-atlas.workers.dev/"
+  number: "RDVA-TR-2026-02"
+  version: "3.1"
+  year: 2026
+  month: 12
+  url: "https://atlas.rare-disease-atlas.workers.dev/paper/"
+  notes: "Technical Report RDVA-TR-2026-02 covering MyelofibrosisBench v3.1 (7 deterministic suites + 7 hidden-key Discovery tracks) and RareTxBench v3.1 (5 deterministic suites + 3 hidden-key Discovery tracks) completing Discovery-10. Data: CC-BY-4.0; Code: MIT."

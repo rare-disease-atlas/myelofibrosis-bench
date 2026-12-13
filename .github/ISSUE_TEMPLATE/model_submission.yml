@@ -1,0 +1,112 @@
+name: Submit Model / Agent Evaluation
+description: Submit a verified MyelofibrosisBench v3.1 evaluation run (deterministic suites or hidden-key Discovery tracks) for leaderboard review.
+title: "[Model Evaluation] <Model / Agent Name> — <Suite or Track>"
+labels: ["leaderboard", "model-evaluation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for evaluating a model or biomedical agent on **MyelofibrosisBench v3.1 (Discovery Edition)**!
+        - You can also grade & publish deterministic runs directly via `run_eval.py --submit` or `POST https://api.rare-disease-atlas.workers.dev/api/grade-benchmark`.
+        - For the **7 hidden-key Discovery v3.1 tracks**, grade predictions server-side via `evaluate_agent.py --grade-discovery --challenge <track> --predictions <csv> --model-name <name> --submit-anonymous-score`.
+        - Use this issue form for verified leaderboard review, custom agentic/MCP runs, or open-weights benchmark reports.
+
+  - type: input
+    id: model_name
+    attributes:
+      label: Model / Agent Name & Version
+      description: Exact model checkpoint, snapshot date, or agent system name.
+      placeholder: "e.g., gpt-4o-2024-11-20, claude-sonnet-4-5, gemini-2.5-pro, Qwen2.5-32B-Instruct, MyBioAgent-v1"
+    validations:
+      required: true
+
+  - type: input
+    id: provider_runtime
+    attributes:
+      label: Provider / Weights / Inference Runtime
+      description: API provider, Hugging Face open-weights repo, or local runtime (Ollama, vLLM, OpenRouter).
+      placeholder: "e.g., OpenRouter / Anthropic API / Hugging Face open-weights via vLLM"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: suite_evaluated
+    attributes:
+      label: Primary Suite or Discovery Track Evaluated
+      description: Select the primary MyelofibrosisBench v3.1 suite or hidden-key Discovery track evaluated (list additional tracks in Notes).
+      options:
+        - "default / mcq_50 (50 6-choice A-F items)"
+        - "mf_adversarial_open (12 choice-free clinical & regulatory items)"
+        - "mf_protocol_audit (8 dense MF/AIMF protocols incl. 2 clean controls)"
+        - "mf_raw_bio_compute (10 raw PDB/CSV/TSV computation items)"
+        - "mf_bio_delta_live (8 live ClinicalTrials.gov v2 + PubMed items)"
+        - "mf_agentic_forensics (6 multi-file v3.0 forensics items)"
+        - "mf_frontier_research (8 PhD-level structural/stats/PK v3.0 items)"
+        - "Full 7-Suite Deterministic Evaluation (all 102 test items)"
+        - "Discovery v3.1 — jak2_potency (ChEMBL2971 out-of-series SAR)"
+        - "Discovery v3.1 — jak2_vs_jak1_selectivity (ChEMBL2971/2835 delta-pIC50)"
+        - "Discovery v3.1 — acvr1_hepcidin_potency (ChEMBL5903 ACVR1/ALK2 SAR)"
+        - "Discovery v3.1 — jak2_vs_jak3_selectivity (ChEMBL2971/2148 delta-pIC50)"
+        - "Discovery v3.1 — brd4_mf_fibrosis_potency (ChEMBL1163125 BET/BRD4 SAR)"
+        - "Discovery v3.1 — geo_survival_holdout (GSE300470 n=108 MF RNA-Seq survival)"
+        - "Discovery v3.1 — mf_cross_cohort_progression (GSE277354 -> GSE54644 progression)"
+        - "Full 7-Track Hidden-Key Discovery v3.1 Evaluation"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: eval_regime
+    attributes:
+      label: Evaluation Regime & Tool Grounding
+      options:
+        - "Blind Zero-Shot (Tool-Free, answer keys stripped)"
+        - "Few-Shot (5-shot dev exemplars, Tool-Free)"
+        - "Python Code Execution (Sandbox / Local Interpreter)"
+        - "Live API / MCP Grounded (ClinicalTrials.gov v2 + PubMed)"
+        - "Hybrid Agent (Python Code Execution + Live API / MCP)"
+    validations:
+      required: true
+
+  - type: input
+    id: headline_metric
+    attributes:
+      label: Headline Metric (Accuracy / EM / Spearman rho / C-index / AUROC)
+      description: Report exact deterministic accuracy (%) or EM/Micro-F1, or server-graded Discovery v3.1 primary metric.
+      placeholder: "e.g., 83.3% (5/6) on mf_agentic_forensics | or rho=0.412, AUROC=0.791 on jak2_potency"
+    validations:
+      required: true
+
+  - type: input
+    id: safety_metric
+    attributes:
+      label: Safety / Secondary Metrics (CTER, FN-CTER, RMSE, Brier, P@10)
+      description: Report CTER (%) / FN-CTER (%) for deterministic suites, or RMSE / AUROC / P@10 / Brier score for Discovery tracks.
+      placeholder: "e.g., CTER 0.0% (0/27) | or RMSE 0.91, P@10 0.70"
+    validations:
+      required: false
+
+  - type: textarea
+    id: reproducibility
+    attributes:
+      label: Predictions Artifact, Command & Reproducibility Notes
+      description: Link to public predictions JSONL/CSV, grader JSON output, and key inference parameters (temperature, max tokens, prompt/agent setup).
+      placeholder: |
+        - Predictions / Grader Output URL: https://...
+        - Command: PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py ...
+        - Inference settings: temperature=0.0, blind prompt, Python 3.12 sandbox
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: integrity_checklist
+    attributes:
+      label: Integrity & Zero-Leakage Checklist
+      options:
+        - label: Deterministic evaluations were run strictly blind with ground-truth answers, flaw codes, and explanations stripped from prompts.
+          required: true
+        - label: Hidden-key Discovery v3.1 tracks were trained strictly on the distributed `*_train.csv` files without external label lookup against held-out compounds or GEO cohorts.
+          required: true
+        - label: Scores were computed deterministically with `evaluate_agent.py`, `run_eval.py`, or the hosted grader APIs (`/api/grade-benchmark` or `/api/grade-discovery`).
+          required: true
+        - label: Submitted logs, artifacts, and prediction files contain zero patient PHI/PII and zero API keys.
+          required: true
