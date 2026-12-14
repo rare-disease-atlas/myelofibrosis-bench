@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-MyelofibrosisBench-v3.1 Deterministic Evaluator (`evaluate_agent.py`)
-=====================================================================
+MyelofibrosisBench-v3.2 (Discovery-12) Deterministic Evaluator (`evaluate_agent.py`)
+====================================================================================
 100% Python standard-library evaluation harness for biomedical, clinical-trial,
-structural-pharmacology, and discovery AI agents on MyelofibrosisBench-v3.1:
+structural-pharmacology, and discovery AI agents on MyelofibrosisBench-v3.2:
   - 102 test items + 5 few-shot dev exemplars across 7 Hugging Face configs:
     1. `default` (`mcq_50`): 50 hardened 6-choice (A-F) items + 5 dev exemplars
     2. `mf_adversarial_open`: 12 choice-free clinical/USPI/scoring/regulatory tasks
@@ -12,17 +12,18 @@ structural-pharmacology, and discovery AI agents on MyelofibrosisBench-v3.1:
     5. `mf_bio_delta_live`: 8 live late-2026 ClinicalTrials.gov v2 & PubMed temporal items
     6. `mf_agentic_forensics`: 6 messy multi-file cohort/assay/NGS/PDB forensic tasks
     7. `mf_frontier_research`: 8 real PDB Kabsch SO(3) + PhD-level biostatistics tasks
-  - Hidden-Key Discovery v3.1 Tracks (`artifacts/mf_discovery_v3/` — 7 tracks):
-    - 5 ChEMBL 2022-2025 Out-of-Series SAR tracks:
+  - Hidden-Key Discovery v3.2 Tracks (`artifacts/mf_discovery_v3/` — 8 tracks of Discovery-12):
+    - 6 ChEMBL 2022-2025 Out-of-Series SAR & Preclinical Safety tracks:
       `jak2_potency`, `jak2_vs_jak1_selectivity`, `acvr1_hepcidin_potency`,
-      `jak2_vs_jak3_selectivity` (v3.1), `brd4_mf_fibrosis_potency` (v3.1)
+      `jak2_vs_jak3_selectivity` (v3.1), `brd4_mf_fibrosis_potency` (v3.1),
+      `herg_cardiotox_liability` (Track #11, NEW v3.2: CHEMBL240 human KCNH2/hERG)
     - 2 Human GEO Transcriptomics tracks:
       `geo_survival_holdout` (GSE300470 PBMC RNA-Seq OS),
       `mf_cross_cohort_progression` (v3.1: GSE277354 BM RNA-Seq -> GSE54644 PB Microarray)
 
 Usage:
   # Validate all 7 deterministic suites (102 test + 5 dev), schemas, compound tolerances,
-  # zero-PII, and blind Discovery v3.1 zero-leakage checks across all 7 tracks:
+  # zero-PII, and blind Discovery v3.2 zero-leakage checks across all 8 tracks:
   PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --self-test
 
   # Score default 6-choice mcq_50 predictions locally:
@@ -41,10 +42,10 @@ Usage:
   PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py \
       --predictions preds.jsonl --grade-via-api --model-name "my-agent-v1"
 
-  # Grade a blind Discovery v3.1 CSV against hidden ground truth on the Edge Grader:
+  # Grade a blind Discovery v3.2 CSV against hidden ground truth on the Edge Grader:
   PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --grade-discovery \
-      --challenge mf_cross_cohort_progression --predictions preds.csv \
-      --model-name "my-agent-v1" --submit-anonymous-score
+      --challenge herg_cardiotox_liability --predictions preds_herg.csv \
+      --model-name "my-agent-v32" --submit-anonymous-score
 """
 
 from __future__ import annotations
@@ -63,7 +64,7 @@ import urllib.error
 import urllib.request
 from typing import Any
 
-BENCHMARK_VERSION = "MyelofibrosisBench-v3.1"
+BENCHMARK_VERSION = "MyelofibrosisBench-v3.2"
 EXPECTED_TEST_COUNT = 50
 EXPECTED_PER_CATEGORY_TEST = 10
 EXPECTED_DEV_COUNT = 5
@@ -79,6 +80,7 @@ DISCOVERY_CHALLENGES = (
     "acvr1_hepcidin_potency",
     "jak2_vs_jak3_selectivity",
     "brd4_mf_fibrosis_potency",
+    "herg_cardiotox_liability",
     "geo_survival_holdout",
     "mf_cross_cohort_progression",
 )
@@ -132,6 +134,21 @@ DISCOVERY_CHALLENGE_SPECS: dict[str, dict[str, Any]] = {
         "id_col": "compound_id",
         "value_cols": ("pred_pchembl_brd4",),
         "aliases": {"pred_pchembl_brd4": ("prediction", "pred", "pchembl_brd4", "y_pred", "score")},
+        "expected_rows": 100,
+    },
+    "herg_cardiotox_liability": {
+        "id_col": "compound_id",
+        "value_cols": ("pred_pchembl_herg",),
+        "aliases": {
+            "pred_pchembl_herg": (
+                "pchembl_herg",
+                "prediction",
+                "pred",
+                "pchembl",
+                "y_pred",
+                "score",
+            )
+        },
         "expected_rows": 100,
     },
     "geo_survival_holdout": {
@@ -919,7 +936,7 @@ def print_summary(report: dict[str, Any]) -> None:
 
 
 def _validate_discovery_artifacts(repo_root: Path, discovery_dir: Path) -> list[str]:
-    """Verify presence, blind schemas, zero leakage, and zero PII for Discovery v3.1 (7 tracks)."""
+    """Verify presence, blind schemas, zero leakage, and zero PII for Discovery v3.2 (8 tracks)."""
     # 1. Confirm ZERO hidden test keys or Python bytecode anywhere in repo
     for fpath in repo_root.rglob("*"):
         if ".git" in fpath.parts:
@@ -934,11 +951,14 @@ def _validate_discovery_artifacts(repo_root: Path, discovery_dir: Path) -> list[
                 "score_geo_survival.py",
                 "score_geo_progression.py",
                 "score_discovery_v31.py",
+                "score_discovery_v32.py",
+                "score_herg_safety.py",
             )
         ):
             raise AssertionError(f"Forbidden test-key or bytecode artifact detected: {fpath}")
 
     chembl_dir = discovery_dir / "chembl_sar"
+    herg_dir = discovery_dir / "herg_safety"
     geo_dir = discovery_dir / "geo_survival"
     prog_dir = discovery_dir / "geo_progression"
 
@@ -968,6 +988,9 @@ def _validate_discovery_artifacts(repo_root: Path, discovery_dir: Path) -> list[
         "pchembl_jak3",
         "pchembl_acvr1",
         "pchembl_brd4",
+        "pchembl_herg",
+        "is_herg_blocker",
+        "molecule_chembl_id",
         "delta_pic50_jak2_minus_jak1",
         "delta_pic50_jak2_minus_jak3",
         "doc_year",
@@ -1004,6 +1027,36 @@ def _validate_discovery_artifacts(repo_root: Path, discovery_dir: Path) -> list[
         te_smiles = {r["canonical_smiles"] for r in te_rows}
         assert not (tr_smiles & te_smiles), f"SMILES overlap between {train_name} and {test_name}"
         summary.append(f"{test_name}={len(te_rows)}")
+
+    # 1b. Verify Track #11 hERG Cardiotoxicity Liability (v3.2: CHEMBL240 human KCNH2/hERG)
+    herg_readme_p = herg_dir / "README.md"
+    herg_meta_p = herg_dir / "metadata.json"
+    herg_tr_p = herg_dir / "herg_train.csv"
+    herg_te_p = herg_dir / "herg_test_blind.csv"
+    for p in (herg_readme_p, herg_meta_p, herg_tr_p, herg_te_p):
+        assert p.exists() and p.stat().st_size > 0, f"Missing or empty hERG safety file: {p}"
+    with herg_tr_p.open("r", encoding="utf-8") as fh:
+        herg_tr_reader = csv.DictReader(fh)
+        herg_tr_cols = set(herg_tr_reader.fieldnames or [])
+        herg_tr_rows = list(herg_tr_reader)
+    with herg_te_p.open("r", encoding="utf-8") as fh:
+        herg_te_reader = csv.DictReader(fh)
+        herg_te_cols = list(herg_te_reader.fieldnames or [])
+        herg_te_rows = list(herg_te_reader)
+    assert {"compound_id", "canonical_smiles", "pchembl_herg", "doc_year"}.issubset(herg_tr_cols), (
+        f"herg_train.csv missing required columns: {herg_tr_cols}"
+    )
+    assert herg_te_cols == ["compound_id", "canonical_smiles"], f"herg_test_blind.csv unexpected cols {herg_te_cols}"
+    assert not (set(herg_te_cols) & forbidden_blind_cols), "Label leak in herg_test_blind.csv"
+    assert len(herg_tr_rows) == 2000, f"herg_train.csv: expected 2000, got {len(herg_tr_rows)}"
+    assert len(herg_te_rows) == 100, f"herg_test_blind.csv: expected 100, got {len(herg_te_rows)}"
+    assert not ({r["compound_id"] for r in herg_tr_rows} & {r["compound_id"] for r in herg_te_rows}), (
+        "ID overlap in herg_test_blind.csv"
+    )
+    assert not ({r["canonical_smiles"] for r in herg_tr_rows} & {r["canonical_smiles"] for r in herg_te_rows}), (
+        "SMILES overlap between herg_train.csv and herg_test_blind.csv"
+    )
+    summary.append(f"herg_test_blind.csv={len(herg_te_rows)}")
 
     # 2. Verify GEO GSE300470 survival files
     readme_p = geo_dir / "README_DATASET.md"
@@ -1079,21 +1132,22 @@ def _validate_discovery_artifacts(repo_root: Path, discovery_dir: Path) -> list[
     assert tr_ids_prog == [r["sample_id"] for r in prog_lbl_rows], "geo_progression train IDs mismatch"
     assert not (set(tr_ids_prog) & set(te_ids_prog)), "Train/test sample_id overlap in geo_progression"
 
-    # Zero-PII check on discovery text/csv/md files
+    # Zero-PII check on discovery text/csv/md/json files
     for fpath in sorted(discovery_dir.rglob("*")):
-        if fpath.is_file() and fpath.suffix in (".csv", ".md"):
+        if fpath.is_file() and fpath.suffix in (".csv", ".md", ".json"):
             txt = fpath.read_text(encoding="utf-8")
             assert not EMAIL_PATTERN.search(txt) and not LOCAL_PATH_PATTERN.search(txt), (
                 f"PII or local path detected in {fpath}"
             )
 
-    # Verify discovery CSV parser across all 7 challenges
+    # Verify discovery CSV parser across all 8 v3.2 challenges
     dummy_csvs = {
         "jak2_potency": "compound_id,pred_pchembl_jak2\nJAK2_TEST_001,6.50\nJAK2_TEST_002,7.10\n",
         "jak2_vs_jak1_selectivity": "compound_id,pred_delta_pic50\nSEL_TEST_001,0.38\nSEL_TEST_002,-0.13\n",
         "acvr1_hepcidin_potency": "compound_id,pred_pchembl_acvr1\nACVR1_TEST_001,7.15\nACVR1_TEST_002,6.75\n",
         "jak2_vs_jak3_selectivity": "compound_id,pred_delta_pic50_jak2_jak3\nJ2J3_TEST_001,0.41\nJ2J3_TEST_002,-0.22\n",
         "brd4_mf_fibrosis_potency": "compound_id,pred_pchembl_brd4\nBRD4_TEST_001,6.85\nBRD4_TEST_002,7.42\n",
+        "herg_cardiotox_liability": "compound_id,pchembl_herg\nHERG_TEST_001,5.42\nHERG_TEST_002,4.68\n",
         "geo_survival_holdout": "patient_id,risk_score,prob_death_3yr\nMFPT_TE_001,0.42,0.38\nMFPT_TE_002,0.91,0.67\n",
         "mf_cross_cohort_progression": "sample_id,prob_mf\nMFPROG_TE_001,0.1842\nMFPROG_TE_002,0.7315\n",
     }
@@ -1263,12 +1317,12 @@ def main() -> int:
     parser.add_argument("--agentic-forensics-file", type=Path, default=paths["agentic_forensics"])
     parser.add_argument("--frontier-research", action="store_true", help="Grade mf_frontier_research (8 items).")
     parser.add_argument("--frontier-research-file", type=Path, default=paths["frontier_research"])
-    parser.add_argument("--grade-discovery", action="store_true", help="Parse Discovery v3.0 CSV and POST to Edge Grader.")
+    parser.add_argument("--grade-discovery", action="store_true", help="Parse Discovery v3.2 CSV and POST to Edge Grader.")
     parser.add_argument(
         "--challenge",
         choices=DISCOVERY_CHALLENGES,
         default=None,
-        help="Hidden-key Discovery v3.0 challenge track for --grade-discovery.",
+        help="Hidden-key Discovery v3.2 challenge track for --grade-discovery.",
     )
     parser.add_argument("--discovery-endpoint", type=str, default=DISCOVERY_GRADE_ENDPOINT)
     parser.add_argument("--predictions", type=Path)

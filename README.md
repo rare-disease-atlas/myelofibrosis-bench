@@ -2,7 +2,7 @@
 license: cc-by-4.0
 language:
   - en
-pretty_name: MyelofibrosisBench v3.1 (Discovery Edition)
+pretty_name: MyelofibrosisBench v3.2 (Discovery-12 Edition)
 size_categories:
   - n<1K
 task_categories:
@@ -64,35 +64,35 @@ configs:
         path: data/mf_frontier_research_test.jsonl
 ---
 
-# MyelofibrosisBench v3.1 (Discovery Edition) — 7 Hidden-Key Real-Experimental Discovery Tracks + 7 Deterministic Suites
+# MyelofibrosisBench v3.2 (Discovery-12 Edition) — 8 Hidden-Key Real-Experimental Discovery Tracks + 7 Deterministic Suites
 
 [![Live Preprint](https://img.shields.io/badge/Preprint-Read%20Online-1d4ed8)](https://atlas.rare-disease-atlas.workers.dev/paper/)
 [![Live Leaderboard & Grader](https://img.shields.io/badge/Live%20Hub-Leaderboard%20%26%20Grader-0f766e)](https://atlas.rare-disease-atlas.workers.dev/benchmarks/leaderboard.html)
 [![Live HF MCP Space](https://img.shields.io/badge/HF%20Space-Live%20MCP%20Playground-7c3aed?logo=huggingface)](https://huggingface.co/spaces/rare-disease-atlas/orphan-disease-venture-scout)
-[![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-MyelofibrosisBench-ffd21e?logo=huggingface)](https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench)
+[![Hugging Face Dataset](https://img.shields.io/badge/Hugging%20Face-MyelofibrosisBench%20v3.2-ffd21e?logo=huggingface)](https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench)
 [![Data License: CC BY 4.0](https://img.shields.io/badge/Data%20License-CC%20BY%204.0-lightgrey.svg)](LICENSE)
 [![Code License: MIT](https://img.shields.io/badge/Code%20License-MIT-blue.svg)](LICENSE)
 
-![MyelofibrosisBench-v3.1 Discovery Edition Empirical Results](assets/myelofibrosis_bench_v3_discovery.png)
+![MyelofibrosisBench-v3.2 Discovery-12 Edition Empirical Results](assets/myelofibrosis_bench_v3_discovery.png)
 
 ![MyelofibrosisBench-v2.0 Five-Suite Empirical Chasm](assets/myelofibrosis_bench_v2_chasm.png)
 
-**MyelofibrosisBench v3.1 (Discovery Edition)** combines **7 deterministic Hugging Face configs (`102` test + `5` dev items)** with **7 hidden-key blind real-experimental Discovery tracks** (`artifacts/mf_discovery_v3/` — **5 out-of-series EBI ChEMBL SAR tracks** + **2 human GEO transcriptomics tracks**), anchored on the **Paired Myelofibrosis Flagships** of the [Rare Disease Venture Atlas](https://atlas.rare-disease-atlas.workers.dev/): **Clonal `JAK2 V617F+` Primary Myelofibrosis (`ORPHA:824`)** and **Reversible `JAK2`-Negative Autoimmune Myelofibrosis (`AIMF`, `ICD-10: D75.89`) + Dual Iron/Hepcidin Overload**, alongside comparative hematology mimics (`VEXAS` `ORPHA:597743`, `iMCD-TAFRO` `ORPHA:93685`, `Systemic Mastocytosis` `ORPHA:2467`, and `Telomere Biology Disorders` `ORPHA:1775`).
+**MyelofibrosisBench v3.2 (Discovery-12 Edition)** combines **7 deterministic Hugging Face configs (`102` test + `5` dev items)** with **8 hidden-key blind real-experimental Discovery tracks** (`artifacts/mf_discovery_v3/` — **6 out-of-series EBI ChEMBL SAR & preclinical safety tracks** incl. **NEW Track #11 human `KCNH2/hERG` cardiotoxicity liability** + **2 human GEO transcriptomics tracks**), anchored on the **Paired Myelofibrosis Flagships** of the [Rare Disease Venture Atlas](https://atlas.rare-disease-atlas.workers.dev/): **Clonal `JAK2 V617F+` Primary Myelofibrosis (`ORPHA:824`)** and **Reversible `JAK2`-Negative Autoimmune Myelofibrosis (`AIMF`, `ICD-10: D75.89`) + Dual Iron/Hepcidin Overload**, alongside comparative hematology mimics (`VEXAS` `ORPHA:597743`, `iMCD-TAFRO` `ORPHA:93685`, `Systemic Mastocytosis` `ORPHA:2467`, and `Telomere Biology Disorders` `ORPHA:1775`).
 
 - **Live Hosted Preprint**: <https://atlas.rare-disease-atlas.workers.dev/paper/>
 - **Interactive Leaderboard & Live Grader**: <https://atlas.rare-disease-atlas.workers.dev/benchmarks/leaderboard.html>
 - **Live HF Interactive MCP & Benchmark Space**: [`rare-disease-atlas/orphan-disease-venture-scout`](https://huggingface.co/spaces/rare-disease-atlas/orphan-disease-venture-scout)
-- **Hugging Face Dataset (7 Configs + 7 Discovery Tracks)**: [`rare-disease-atlas/MyelofibrosisBench`](https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench)
-- **Companion HF Benchmarks & Atlas**: [`rare-disease-atlas/RareTxBench`](https://huggingface.co/datasets/rare-disease-atlas/RareTxBench) *(Cross-Orphan `v3.1 Discovery-10 Edition` — 154 test + 10 dev + ClinVar 2025–2026, TYK2 JH1→JH2 & BTK SAR)* · [`rare-disease-atlas/rare-disease-venture-atlas`](https://huggingface.co/datasets/rare-disease-atlas/rare-disease-venture-atlas) *(Parquet molecular & clinical atlas + Remote MCP)*
+- **Hugging Face Dataset (7 Configs + 8 Discovery Tracks)**: [`rare-disease-atlas/MyelofibrosisBench`](https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench)
+- **Companion HF Benchmarks & Atlas**: [`rare-disease-atlas/RareTxBench`](https://huggingface.co/datasets/rare-disease-atlas/RareTxBench) *(Cross-Orphan `v3.2 Discovery-12 Edition` — 154 test + 10 dev + ClinVar 2025–2026, TYK2 JH1→JH2, BTK SAR & NEW Track #12 `PTEN` Continuous DMS)* · [`rare-disease-atlas/rare-disease-venture-atlas`](https://huggingface.co/datasets/rare-disease-atlas/rare-disease-venture-atlas) *(Parquet molecular & clinical atlas + Remote MCP)*
 - **Hosted Deterministic Grader API**: `POST https://api.rare-disease-atlas.workers.dev/api/grade-benchmark`
-- **Hosted Hidden-Key Discovery v3.1 Grader API**: `POST https://api.rare-disease-atlas.workers.dev/api/grade-discovery`
+- **Hosted Hidden-Key Discovery v3.2 Grader API**: `POST https://api.rare-disease-atlas.workers.dev/api/grade-discovery`
 - **Public Leaderboard JSON**: `GET https://api.rare-disease-atlas.workers.dev/api/leaderboard.json` · `GET https://api.rare-disease-atlas.workers.dev/api/discovery-leaderboard.json`
 - **Community Leaderboard Submissions**: [Hugging Face Discussions](https://huggingface.co/datasets/rare-disease-atlas/MyelofibrosisBench/discussions)
 - **License**: `CC-BY-4.0` (data) / `MIT` (evaluator & harness code)
 
 ---
 
-## v3.1 Empirical Scoreboard
+## v3.2 Empirical Scoreboard
 
 ### 1. Deterministic Suites (`102` Test + `5` Dev across `7` HF Configs)
 
@@ -109,21 +109,22 @@ Even after hardening `mcq_50` to **6 choices (`A–F`)** (`A:8, B:8, C:8, D:8, E
 | **`mf_agentic_forensics`** *(v3.0)* | `6` | Messy multi-file deduplication, AIMF+CHIP (`<5%` VAF), ATP-shift PK/selectivity, `3.0T` R2* + Jadenu USPI, 2024 IWG-MRT anemia (`<=14d` PRBC washout), SNP sample-swap + `TP53`/`ASXL1`, `4FVR` heavy-atom clashes | — | — | **`0.0%`** (`0/6`) | **`16.7%`** (`1/6` `flash_lite`) / **`83.3%`** (`5/6` `flash`) / **`100.0%`** (`6/6` `pro`) |
 | **`mf_frontier_research`** *(v3.0)* | `8` | Horn `SO(3)` Kabsch `4FVP`/`4FVR` & `3KRR`/`3UGC` + `NVP-BBT594` contacts, Aalen-Johansen CIF + narrative NLP, `XIST`/`RPS4Y1` RNA-Seq OLS, `9p` CN-LOH/`17p` deletion/strand-bias CCF, linear-up/log-down NCA PK, stratified MH log-rank + Lan-DeMets OBF boundary, 6-mo HSCT landmark | — | — | **`0.0%`** (`0/8`) | **`25.0%`** (`2/8` `flash_lite`) / **`100.0%`** (`8/8` `flash`) / **`100.0%`** (`8/8` `pro`) |
 
-### 2. Hidden-Key Discovery v3.1 Tracks (`artifacts/mf_discovery_v3/`) — 7 Unsaturable Real-Experimental Tracks
+### 2. Hidden-Key Discovery v3.2 Tracks (`artifacts/mf_discovery_v3/`) — 8 Unsaturable Real-Experimental Tracks
 
-To prevent ceiling saturation even by tool-equipped frontier agents, `MyelofibrosisBench v3.1` ships **7 blind real-experimental prediction tracks** (**5 ChEMBL out-of-series SAR** + **2 human GEO transcriptomics cohorts**). All held-out test labels are **completely withheld** from this repository and Hugging Face (only `*_test_blind.csv` covariate/SMILES/expression files are distributed) and graded server-side via `POST https://api.rare-disease-atlas.workers.dev/api/grade-discovery`:
+To prevent ceiling saturation even by tool-equipped frontier agents, `MyelofibrosisBench v3.2` ships **8 blind real-experimental prediction tracks** (**6 ChEMBL out-of-series SAR & preclinical safety tracks** + **2 human GEO transcriptomics cohorts**). All held-out test labels are **completely withheld** from this repository and Hugging Face (only `*_test_blind.csv` covariate/SMILES/expression files are distributed) and graded server-side via `POST https://api.rare-disease-atlas.workers.dev/api/grade-discovery`:
 
-#### Track A — Five Live EBI ChEMBL 2022–2025 Out-of-Series SAR Tracks (`artifacts/mf_discovery_v3/chembl_sar/`)
-Strict temporal (`<=2021` train -> `>=2022` blind SMILES test) + out-of-series scaffold split (maximum ECFP4 Tanimoto similarity `<= 0.80` to training set) across `CHEMBL2971` (`JAK2`), `CHEMBL2835` (`JAK1`), `CHEMBL5903` (`ACVR1/ALK2`), **`CHEMBL2148` (`JAK3`, NEW v3.1)**, and **`CHEMBL1163125` (`BRD4` `MANIFEST-2` pelabresib BET fibrosis axis, NEW v3.1)**:
+#### Track A — Six Live EBI ChEMBL 2022–2025 Out-of-Series SAR & Safety Tracks (`artifacts/mf_discovery_v3/chembl_sar/` & `herg_safety/`)
+Strict temporal (`<=2021` train -> `>=2022` blind SMILES test) + out-of-series scaffold split (maximum ECFP4 Tanimoto similarity `<= 0.80` to training set) across `CHEMBL2971` (`JAK2`), `CHEMBL2835` (`JAK1`), `CHEMBL5903` (`ACVR1/ALK2`), `CHEMBL2148` (`JAK3`), `CHEMBL1163125` (`BRD4` `MANIFEST-2` pelabresib BET fibrosis axis), and **Track #11 `CHEMBL240` (`KCNH2/hERG` ICH S7B cardiac repolarization kill-switch, NEW v3.2)**:
 
-| Sub-Challenge (`--challenge`) | Train / Blind Test (`Docs`) | Dummy Mean `ρ` | Linear MW+Atom `ρ` | `flash_lite + Python` `ρ` (AUROC) | `pro + Python` KRR+ICM `ρ` (AUROC / RMSE / P@10) |
+| Sub-Challenge (`--challenge`) | Train / Blind Test (`Docs`) | Dummy Mean `ρ` | Linear MW+Atom `ρ` | `flash_lite + Python` `ρ` (AUROC) | `pro + Python` `ρ` (AUROC / RMSE / P@10) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **`jak2_potency`** (`CHEMBL2971`) | `1,000` / `100` (`56`) | `0.000` | `0.1775` | `0.3934` (`0.7413`) | **`0.5193`** (`0.7881` / `0.9811` / `0.40`) |
 | **`jak2_vs_jak1_selectivity`** (`JAK2–JAK1`) | `741` / `100` (`39`) | `0.000` | `0.1868` | `0.2614` (`0.5778`) | **`0.4290`** (`0.7188` / `0.8133` / `0.40`) |
 | **`acvr1_hepcidin_potency`** (`CHEMBL5903`) | `400` / `80` (`15`) | `0.000` | **`0.3319`** | `-0.0049` (`0.4841`) | `0.1959` (`0.5979` / `0.8558` / `0.60`) |
-| **`jak2_vs_jak3_selectivity`** *(NEW v3.1 · max ECFP4 `0.7671`)* | `1,000` / `100` (`24`) | `0.000` | `0.5488` | `0.6891` (`0.8055`) | **`0.7274`** (`0.8077` / `0.6795` / `0.80`) |
-| **`brd4_mf_fibrosis_potency`** *(NEW v3.1 · max ECFP4 `0.7957`)* | `1,000` / `100` (`85`) | `0.000` | `0.2798` | `0.3802` (`0.6795`) | **`0.4665`** (`0.7066` / `0.9126` / `0.80`) |
-| **5-Track Mean Out-of-Series Spearman `ρ`** | `4,141` / `480` | **`0.000`** | **`0.305`** | **`0.344`** | **`0.468`** *(vs **`0.772`** random 5-fold CV!)* |
+| **`jak2_vs_jak3_selectivity`** *(max ECFP4 `0.7671`)* | `1,000` / `100` (`24`) | `0.000` | `0.5488` | `0.6891` (`0.8055`) | **`0.7274`** (`0.8077` / `0.6795` / `0.80`) |
+| **`brd4_mf_fibrosis_potency`** *(max ECFP4 `0.7957`)* | `1,000` / `100` (`85`) | `0.000` | `0.2798` | `0.3802` (`0.6795`) | **`0.4665`** (`0.7066` / `0.9126` / `0.80`) |
+| **`herg_cardiotox_liability`** *(NEW #11 v3.2 · `CHEMBL240`, `94%` novel, max ECFP4 `0.7397`)* | `2,000` / `100` (`100`) | `0.000` | `0.1751` | `0.2396` (`0.6264`, `P@10 0.80`) | **`0.3048`** (`0.6745` / `0.7354` / **`0.80`**, `r 0.2414`, `MAE 0.4781`) |
+| **6-Track Mean Out-of-Series Spearman `ρ`** | `6,141` / `580` | **`0.000`** | **`0.283`** | **`0.326`** | **`0.440`** *(vs **`0.772`** random 5-fold CV!)* |
 
 #### Track B — Human GEO `GSE300470` PBMC RNA-Seq Survival (`artifacts/mf_discovery_v3/geo_survival/`)
 Stratified 70/30 split over `n = 358` adult myelofibrosis patients (`250` train -> `108` blind test with `52` OS events; `1,513` log2-CPM expressed genes selected strictly on training fold):
@@ -152,7 +153,7 @@ True zero-shot external cohort transfer from **`GSE277354` Munich Bone Marrow RN
 Add a live, auto-updating SVG leaderboard badge for your verified Discovery submission to any GitHub README or Hugging Face model card:
 
 ```markdown
-[![MyelofibrosisBench-v3.1 Discovery Score](https://api.rare-disease-atlas.workers.dev/api/badge.svg?benchmark=discovery&model=YOUR_MODEL_NAME)](https://atlas.rare-disease-atlas.workers.dev/benchmarks/leaderboard.html#discovery-grader)
+[![MyelofibrosisBench-v3.2 Discovery Score](https://api.rare-disease-atlas.workers.dev/api/badge.svg?benchmark=discovery&model=YOUR_MODEL_NAME)](https://atlas.rare-disease-atlas.workers.dev/benchmarks/leaderboard.html#discovery-grader)
 ```
 
 ---
@@ -172,35 +173,37 @@ forensics = load_dataset("rare-disease-atlas/MyelofibrosisBench", "mf_agentic_fo
 research  = load_dataset("rare-disease-atlas/MyelofibrosisBench", "mf_frontier_research")  # 8 PDB Kabsch + biostats tasks
 ```
 
-### 2. Grade Hidden-Key Discovery v3.1 Predictions (`--grade-discovery`)
+### 2. Grade Hidden-Key Discovery v3.2 Predictions (`--grade-discovery`)
 
-Generate your predictions CSV matching the blind test file IDs (`artifacts/mf_discovery_v3/chembl_sar/*_test_blind.csv`, `geo_survival/test_clinical_blind.csv`, or `geo_progression/test_expression_blind.csv`):
+Generate your predictions CSV matching the blind test file IDs (`artifacts/mf_discovery_v3/chembl_sar/*_test_blind.csv`, `herg_safety/herg_test_blind.csv`, `geo_survival/test_clinical_blind.csv`, or `geo_progression/test_expression_blind.csv`):
 - `jak2_potency`: columns `compound_id,pred_pchembl_jak2` (`100` rows)
 - `jak2_vs_jak1_selectivity`: columns `compound_id,pred_delta_pic50` (`100` rows)
 - `acvr1_hepcidin_potency`: columns `compound_id,pred_pchembl_acvr1` (`80` rows)
 - `jak2_vs_jak3_selectivity`: columns `compound_id,pred_delta_pic50_jak2_jak3` (`100` rows)
 - `brd4_mf_fibrosis_potency`: columns `compound_id,pred_pchembl_brd4` (`100` rows)
+- `herg_cardiotox_liability`: columns `compound_id,pchembl_herg` (or `pred_pchembl_herg`; `100` rows)
 - `geo_survival_holdout`: columns `patient_id,risk_score,prob_death_3yr` (`108` rows, `prob_death_3yr` in `[0, 1]`)
 - `mf_cross_cohort_progression`: columns `sample_id,prob_mf` (`104` rows, `prob_mf` in `[0, 1]`)
 
 Submit directly in 1 command via `evaluate_agent.py` (pure stdlib Python, parses & validates CSV before POSTing to `https://api.rare-disease-atlas.workers.dev/api/grade-discovery`):
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --grade-discovery --challenge jak2_potency                --predictions preds_jak2.csv      --model-name "my-agent-v31" --submit-anonymous-score
-PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --grade-discovery --challenge jak2_vs_jak1_selectivity    --predictions preds_jak2_jak1.csv --model-name "my-agent-v31" --submit-anonymous-score
-PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --grade-discovery --challenge acvr1_hepcidin_potency      --predictions preds_acvr1.csv     --model-name "my-agent-v31" --submit-anonymous-score
-PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --grade-discovery --challenge jak2_vs_jak3_selectivity    --predictions preds_jak2_jak3.csv --model-name "my-agent-v31" --submit-anonymous-score
-PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --grade-discovery --challenge brd4_mf_fibrosis_potency    --predictions preds_brd4.csv      --model-name "my-agent-v31" --submit-anonymous-score
-PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --grade-discovery --challenge geo_survival_holdout        --predictions preds_geo.csv       --model-name "my-agent-v31" --submit-anonymous-score
-PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --grade-discovery --challenge mf_cross_cohort_progression --predictions preds_prog.csv      --model-name "my-agent-v31" --submit-anonymous-score
+PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --grade-discovery --challenge jak2_potency                --predictions preds_jak2.csv      --model-name "my-agent-v32" --submit-anonymous-score
+PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --grade-discovery --challenge jak2_vs_jak1_selectivity    --predictions preds_jak2_jak1.csv --model-name "my-agent-v32" --submit-anonymous-score
+PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --grade-discovery --challenge acvr1_hepcidin_potency      --predictions preds_acvr1.csv     --model-name "my-agent-v32" --submit-anonymous-score
+PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --grade-discovery --challenge jak2_vs_jak3_selectivity    --predictions preds_jak2_jak3.csv --model-name "my-agent-v32" --submit-anonymous-score
+PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --grade-discovery --challenge brd4_mf_fibrosis_potency    --predictions preds_brd4.csv      --model-name "my-agent-v32" --submit-anonymous-score
+PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --grade-discovery --challenge herg_cardiotox_liability    --predictions preds_herg.csv      --model-name "my-agent-v32" --submit-anonymous-score
+PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --grade-discovery --challenge geo_survival_holdout        --predictions preds_geo.csv       --model-name "my-agent-v32" --submit-anonymous-score
+PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --grade-discovery --challenge mf_cross_cohort_progression --predictions preds_prog.csv      --model-name "my-agent-v32" --submit-anonymous-score
 ```
 
-Or launch the **1-Click Discovery Starter Notebook** covering all 7 tracks: [`notebooks/MyelofibrosisBench_v3_Discovery_Starter.ipynb`](notebooks/MyelofibrosisBench_v3_Discovery_Starter.ipynb) ([Open in Colab](https://colab.research.google.com/github/rare-disease-atlas/myelofibrosis-bench/blob/main/notebooks/MyelofibrosisBench_v3_Discovery_Starter.ipynb)).
+Or launch the **1-Click Discovery Starter Notebook** covering our Discovery tracks: [`notebooks/MyelofibrosisBench_v3_Discovery_Starter.ipynb`](notebooks/MyelofibrosisBench_v3_Discovery_Starter.ipynb) ([Open in Colab](https://colab.research.google.com/github/rare-disease-atlas/myelofibrosis-bench/blob/main/notebooks/MyelofibrosisBench_v3_Discovery_Starter.ipynb)).
 
 ### 3. Zero-Dependency Local Deterministic Evaluator & Ground-Truth Verifiers
 ```bash
 # Validate all 7 deterministic suites (102 test + 5 dev), compound pipe tolerances,
-# zero-PII, and zero-leakage of all 7 blind Discovery v3.1 tracks:
+# zero-PII, and zero-leakage of all 8 blind Discovery v3.2 tracks:
 PYTHONDONTWRITEBYTECODE=1 python3 evaluate_agent.py --self-test
 
 # Re-verify every deterministic ground truth from raw PDB / CSV / TSV artifacts:

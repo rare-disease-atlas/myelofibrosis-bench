@@ -1,0 +1,55 @@
+{
+  "track_name": "herg_cardiotox_liability",
+  "track_number": 11,
+  "suite": "Discovery-12",
+  "benchmark": "MyelofibrosisBench-v3.2 (Discovery-12)",
+  "target_gene": "KCNH2",
+  "target_name": "Voltage-gated inwardly rectifying potassium channel KCNH2 (hERG / Kv11.1)",
+  "target_chembl_id": "CHEMBL240",
+  "uniprot_accession": "Q12809",
+  "clinical_safety_axis": "Preclinical/IND Cardiac Repolarization Kill-Switch \u2014 QT Prolongation & Fatal Torsades de Pointes (ICH S7B; cf. Pacritinib FDA Cardiac Clinical Hold in Myelofibrosis)",
+  "source": "Live EBI ChEMBL REST API (target_chembl_id=CHEMBL240, assay_type in [B, T], standard_type=IC50, standard_relation='=', standard_units='nM', pchembl_value not null, data_validity_comment=null; 11,709 exact IC50 live records: 10,138 <=2021, 1,535 >=2022; audited against all 30,972 pre-2022 CHEMBL240 records spanning 19,872 unique molecules)",
+  "split_protocol": {
+    "train_years": "<=2021",
+    "test_years": ">=2022",
+    "train_year_range": "2001-2021",
+    "test_year_range": "2022-2025",
+    "n_train": 2000,
+    "n_train_papers": 1236,
+    "full_pre2022_all_records_reference_corpus": 19872,
+    "n_test": 100,
+    "n_test_distinct_papers": 100,
+    "max_ecfp4_tanimoto_to_all_pre2022": 0.7397,
+    "median_ecfp4_tanimoto_to_all_pre2022": 0.367,
+    "max_ecfp4_tanimoto_to_train": 0.6552,
+    "median_ecfp4_tanimoto_to_train": 0.3111,
+    "novel_murcko_scaffold_fraction": 0.94,
+    "tanimoto_cap": 0.75,
+    "intra_test_tanimoto_cap": 0.75,
+    "max_intra_test_tanimoto": 0.6429,
+    "cross_benchmark_test_overlap": {
+      "jak2": 0,
+      "jak2_jak1": 0,
+      "acvr1": 0,
+      "jak2_jak3": 0,
+      "brd4": 0,
+      "rare_orphan_sar": 0,
+      "btk_orphan_heme": 0
+    }
+  },
+  "target_column": "pchembl_herg",
+  "binary_alert_column": "is_herg_blocker",
+  "blocker_threshold": "pchembl_herg >= 5.0 (IC50 <= 10 uM)",
+  "primary_metric": "spearman_rho",
+  "secondary_metrics": [
+    "pearson_r",
+    "auroc",
+    "rmse",
+    "mae",
+    "precision_at_10"
+  ],
+  "blind_test_columns": [
+    "compound_id",
+    "canonical_smiles"
+  ]
+}
